@@ -1,6 +1,6 @@
 import { create } from 'zustand'
 import type { Tool } from './engine/types'
-import { PAGES } from './pages'
+import { PAGES, isKnownPage } from './pages'
 import { PALETTES, paletteById } from './palettes'
 
 /** Brush diameters in page pixels (page is 2048 px). */
@@ -102,7 +102,7 @@ export const useBoard = create<BoardState>()((set) => ({
   customColor: colorPrefs.customColor,
   sizeIndex: 1,
   insideLines: true,
-  pageId: PAGES.some((p) => p.id === lastPage) ? lastPage! : PAGES[0].id,
+  pageId: isKnownPage(lastPage) ? lastPage : PAGES[0].id,
   canUndo: false,
   canRedo: false,
   viewResetTick: 0,
