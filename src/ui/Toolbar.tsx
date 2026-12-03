@@ -2,7 +2,9 @@ import type { PaintEngine } from '../engine/PaintEngine'
 import { STICKER_EMOJIS, STICKER_SIZE } from '../engine/stickers'
 import type { Tool } from '../engine/types'
 import { pageById } from '../pages'
-import { BRUSH_SIZES, PALETTE, useBoard } from '../store'
+import { BRUSH_SIZES, useBoard } from '../store'
+import { ColorPalette } from './ColorPalette'
+import { FitIcon, HomeIcon, RedoIcon, SaveIcon, TrashIcon, UndoIcon } from './icons'
 import { visiblePageCenter } from './viewport'
 
 const TOOLS: { id: Tool; icon: string; label: string }[] = [
@@ -50,21 +52,31 @@ export function TopBar({ engine, onHome }: { engine: PaintEngine; onHome: () => 
   return (
     <header className="bar top">
       <div className="group">
-        <button className="icon" onClick={onHome} aria-label="Till galleriet">🏠</button>
+        <button className="top-btn c-home" onClick={onHome} aria-label="Till galleriet">
+          <HomeIcon />
+        </button>
         <span className="page-title">{pageById(pageId).title}</span>
       </div>
       <div className="group">
-        <button className="icon" disabled={!canUndo} onClick={() => engine.undo()} aria-label="Ångra">↩️</button>
-        <button className="icon" disabled={!canRedo} onClick={() => engine.redo()} aria-label="Gör om">↪️</button>
-        <button className="icon" onClick={resetView} aria-label="Visa hela bilden">🔍</button>
+        <button className="top-btn c-undo" disabled={!canUndo} onClick={() => engine.undo()} aria-label="Ångra">
+          <UndoIcon />
+        </button>
+        <button className="top-btn c-redo" disabled={!canRedo} onClick={() => engine.redo()} aria-label="Gör om">
+          <RedoIcon />
+        </button>
+        <button className="top-btn c-fit" onClick={resetView} aria-label="Visa hela bilden">
+          <FitIcon />
+        </button>
         <button
-          className="icon"
+          className="top-btn c-trash"
           onClick={() => window.confirm('Börja om med bilden?') && engine.clearAll()}
           aria-label="Börja om"
         >
-          🗑️
+          <TrashIcon />
         </button>
-        <button className="icon" onClick={() => saveImage(engine)} aria-label="Spara bild">💾</button>
+        <button className="top-btn c-save" onClick={() => saveImage(engine)} aria-label="Spara bild">
+          <SaveIcon />
+        </button>
       </div>
     </header>
   )
@@ -75,7 +87,6 @@ export function BottomBar({ engine }: { engine: PaintEngine }) {
     tool,
     setTool,
     color,
-    setColor,
     sizeIndex,
     setSizeIndex,
     insideLines,
@@ -151,17 +162,7 @@ export function BottomBar({ engine }: { engine: PaintEngine }) {
               </button>
             ))}
           </div>
-          <div className="palette">
-            {PALETTE.map((c) => (
-              <button
-                key={c}
-                className={`swatch ${c === color ? 'active' : ''}`}
-                style={{ background: c }}
-                onClick={() => setColor(c)}
-                aria-label={c}
-              />
-            ))}
-          </div>
+          <ColorPalette />
         </>
       )}
     </footer>
