@@ -24,6 +24,12 @@ Appen är en PWA: den fungerar offline (alla målarbilder cachas) och kan lägga
 - Nya versioner installeras automatiskt, men bara när barnet är i galleriet och målningen är sparad –
   appen laddas aldrig om mitt i en målning (`src/pwa/usePwaUpdate.ts`).
 
+## Föräldrainställningar
+
+Håll fingret på rubriken **"🎨 Vad vill du måla?"** i galleriet i 2 sekunder. Där finns
+förutsägelse av pennan (Av / Lite / Normal / Mycket) och en prestandamätare. Sparas på enheten.
+På datorn går det också med `?predict=<ms>` och `?perf` i adressen.
+
 ## Struktur
 
 | Fil | Ansvar |

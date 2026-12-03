@@ -239,3 +239,92 @@ button {
   font-size: 22px;
   margin-top: 40px;
 }
+
+/* ---------- parent settings ---------- */
+
+.sheet-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(74, 59, 47, 0.35);
+  display: grid;
+  place-items: center;
+  z-index: 20;
+  padding: 24px;
+}
+.sheet {
+  width: min(520px, 100%);
+  background: var(--bar);
+  border-radius: 24px;
+  padding: 24px;
+  box-shadow: 0 10px 40px rgba(0, 0, 0, 0.2);
+}
+.sheet h2 {
+  margin: 0 0 16px;
+}
+.sheet h3 {
+  margin: 0 0 4px;
+  font-size: 18px;
+}
+.sheet section {
+  margin-bottom: 20px;
+}
+.hint {
+  margin: 0 0 12px;
+  font-size: 15px;
+  opacity: 0.8;
+}
+.hint.warn {
+  margin-top: 10px;
+  color: #b4532a;
+  opacity: 1;
+}
+.segmented {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 8px;
+}
+.segmented button {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  min-height: 56px;
+  border-radius: 14px;
+  background: #fff;
+  font-size: 17px;
+  font-weight: 700;
+  color: var(--ink);
+  box-shadow: 0 2px 0 rgba(0, 0, 0, 0.08);
+}
+.segmented small {
+  font-weight: 400;
+  font-size: 12px;
+  opacity: 0.7;
+}
+.segmented button.active {
+  background: var(--accent);
+}
+.toggle {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-size: 17px;
+}
+.toggle input {
+  width: 26px;
+  height: 26px;
+  accent-color: var(--accent);
+}
+.sheet-close {
+  width: 100%;
+  min-height: 56px;
+  border-radius: 16px;
+  background: var(--accent);
+  font-size: 18px;
+  font-weight: 700;
+  color: var(--ink);
+}
+.gallery-title {
+  -webkit-user-select: none;
+  user-select: none;
+}

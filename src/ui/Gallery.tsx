@@ -1,3 +1,4 @@
+import { useRef } from 'react'
 import { CATEGORIES, PAGES, categoryById } from '../pages'
 import { useBoard } from '../store'
 
@@ -8,7 +9,15 @@ const FILTERS = [
 ]
 
 export function Gallery() {
-  const { galleryFilter, setGalleryFilter, thumbs, openPage } = useBoard()
+  const { galleryFilter, setGalleryFilter, thumbs, openPage, setSettingsOpen } = useBoard()
+
+  // Parent gate: hold the title for 2 s to open the settings.
+  const holdTimer = useRef(0)
+  const startHold = () => {
+    clearTimeout(holdTimer.current)
+    holdTimer.current = window.setTimeout(() => setSettingsOpen(true), 2000)
+  }
+  const cancelHold = () => clearTimeout(holdTimer.current)
 
   const pages =
     galleryFilter === 'all'
@@ -19,7 +28,16 @@ export function Gallery() {
 
   return (
     <div className="gallery">
-      <h1 className="gallery-title">🎨 Vad vill du måla?</h1>
+      <h1
+        className="gallery-title"
+        onPointerDown={startHold}
+        onPointerUp={cancelHold}
+        onPointerLeave={cancelHold}
+        onPointerCancel={cancelHold}
+        onContextMenu={(e) => e.preventDefault()}
+      >
+        🎨 Vad vill du måla?
+      </h1>
 
       <nav className="chips" aria-label="Kategorier">
         {FILTERS.map((f) => (

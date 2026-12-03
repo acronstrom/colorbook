@@ -172,6 +172,10 @@ export class PaintEngine {
    */
   predictionMs = 18
 
+  setPredictionMs(ms: number) {
+    this.predictionMs = Math.max(0, Math.min(50, ms))
+  }
+
   /**
    * Bumped on every committed change to the painting (stroke, fill, undo, redo, clear).
    * Persistence compares it with the last saved revision.
