@@ -55,5 +55,13 @@ export async function deleteBook(bookId: string) {
   await loadLibrary()
 }
 
+/** Give a book a new name (blank names are ignored). */
+export async function renameBook(bookId: string, title: string) {
+  const name = title.trim().slice(0, 40)
+  if (!name) return
+  await db.books.update(bookId, { title: name })
+  await loadLibrary()
+}
+
 export const newBookId = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 6)
 export { importedPageId, isImportedPage }

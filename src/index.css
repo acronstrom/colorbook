@@ -914,6 +914,36 @@ button {
   color: #c62828;
   font-weight: 700;
 }
+.book-actions {
+  display: flex;
+  gap: 8px;
+  flex-shrink: 0;
+}
+.book-list .book-edit,
+.book-list .book-cancel {
+  background: #f3eee8;
+  color: #4a3b2f;
+}
+.book-list .book-save {
+  background: #e8f5e9;
+  color: #2e7d32;
+}
+.book-rename {
+  display: flex;
+  gap: 8px;
+  flex: 1;
+  min-width: 0;
+}
+.book-rename input {
+  flex: 1;
+  min-width: 0;
+  min-height: 44px;
+  padding: 0 12px;
+  border: 2px solid #d7ccc8;
+  border-radius: 12px;
+  font: inherit;
+  font-size: 17px; /* 16px+ keeps iPad Safari from zooming in */
+}
 
 /* ---------- imported books as folders ---------- */
 .book-card .card-img {

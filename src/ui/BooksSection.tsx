@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { importFiles } from '../storage/importBook'
-import { deleteBook } from '../storage/library'
+import { deleteBook, renameBook } from '../storage/library'
 import { useBoard } from '../store'
 
 /** Parent settings: import coloring books (PDF / pictures) and remove them again. */
@@ -8,6 +8,8 @@ export function BooksSection() {
   const books = useBoard((s) => s.books)
   const [busy, setBusy] = useState(false)
   const [status, setStatus] = useState<string | null>(null)
+  /** The book whose name is being edited, and the name typed so far. */
+  const [editing, setEditing] = useState<{ id: string; title: string } | null>(null)
 
   const onFiles = async (list: FileList | null) => {
     const files = [...(list ?? [])]
@@ -42,6 +44,12 @@ export function BooksSection() {
     setStatus(null)
   }
 
+  const saveName = async () => {
+    if (!editing) return
+    await renameBook(editing.id, editing.title)
+    setEditing(null)
+  }
+
   return (
     <section>
       <h3>Målarböcker</h3>
@@ -67,12 +75,48 @@ export function BooksSection() {
         <ul className="book-list">
           {books.map((b) => (
             <li key={b.id}>
-              <span>
-                {b.title} <small>{b.pageCount} {b.pageCount === 1 ? 'sida' : 'sidor'}</small>
-              </span>
-              <button disabled={busy} onClick={() => void remove(b.id, b.title)}>
-                Ta bort
-              </button>
+              {editing?.id === b.id ? (
+                <form
+                  className="book-rename"
+                  onSubmit={(e) => {
+                    e.preventDefault()
+                    void saveName()
+                  }}
+                >
+                  <input
+                    autoFocus
+                    value={editing.title}
+                    maxLength={40}
+                    aria-label="Bokens namn"
+                    onChange={(e) => setEditing({ id: b.id, title: e.target.value })}
+                    onKeyDown={(e) => e.key === 'Escape' && setEditing(null)}
+                  />
+                  <button type="submit" className="book-save" disabled={!editing.title.trim()}>
+                    Spara
+                  </button>
+                  <button type="button" className="book-cancel" onClick={() => setEditing(null)}>
+                    Avbryt
+                  </button>
+                </form>
+              ) : (
+                <>
+                  <span>
+                    {b.title} <small>{b.pageCount} {b.pageCount === 1 ? 'sida' : 'sidor'}</small>
+                  </span>
+                  <span className="book-actions">
+                    <button
+                      className="book-edit"
+                      disabled={busy}
+                      onClick={() => setEditing({ id: b.id, title: b.title })}
+                    >
+                      Byt namn
+                    </button>
+                    <button disabled={busy} onClick={() => void remove(b.id, b.title)}>
+                      Ta bort
+                    </button>
+                  </span>
+                </>
+              )}
             </li>
           ))}
         </ul>
