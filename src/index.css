@@ -623,3 +623,61 @@ button {
   line-height: 1;
   color: #26c6da;
 }
+
+/* ---------- parent settings: imported books ---------- */
+.sheet {
+  max-height: calc(100dvh - 40px);
+  overflow-y: auto;
+}
+.import-btn {
+  position: relative;
+  display: grid;
+  place-items: center;
+  min-height: 56px;
+  border-radius: 16px;
+  background: #ede7f6;
+  box-shadow: 0 4px 0 #d1c4e9;
+  font-size: 18px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.import-btn.busy {
+  opacity: 0.6;
+}
+.import-btn input {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+.import-status {
+  margin-top: 10px;
+}
+.book-list {
+  list-style: none;
+  margin: 12px 0 0;
+  padding: 0;
+  display: grid;
+  gap: 8px;
+}
+.book-list li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 8px 8px 8px 14px;
+  border-radius: 14px;
+  background: #fff;
+}
+.book-list small {
+  opacity: 0.6;
+  margin-left: 6px;
+}
+.book-list button {
+  min-height: 44px;
+  padding: 0 14px;
+  border-radius: 12px;
+  background: #ffebee;
+  color: #c62828;
+  font-weight: 700;
+}

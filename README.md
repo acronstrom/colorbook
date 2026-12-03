@@ -30,6 +30,13 @@ Håll fingret på rubriken **"🎨 Vad vill du måla?"** i galleriet i 2 sekunde
 förutsägelse av pennan (Av / Lite / Normal / Mycket) och en prestandamätare. Sparas på enheten.
 På datorn går det också med `?predict=<ms>` och `?perf` i adressen.
 
+### Importera egna målarböcker
+
+I föräldrainställningarna: **📚 Importera PDF eller bilder**. Varje sida görs om till en
+målarbild (gråskala, vita marginaler beskurna) och hamnar under **📚 Mina böcker** i galleriet.
+Sidorna sparas bara i enhetens IndexedDB — de laddas aldrig upp och hamnar inte i repot, så
+köpta målarböcker kan användas utan att spridas. pdf.js laddas bara när man importerar.
+
 ## Struktur
 
 | Fil | Ansvar |
