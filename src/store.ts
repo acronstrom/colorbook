@@ -1,16 +1,28 @@
 import { create } from 'zustand'
 import type { Tool } from './engine/types'
 import { PAGES } from './pages'
+import { PALETTES, paletteById } from './palettes'
 
 /** Brush diameters in page pixels (page is 2048 px). */
 export const BRUSH_SIZES = [16, 36, 72] as const
 
-export const PALETTE = [
-  '#F8BBD0', '#F48FB1', '#E57373', '#FF8A65', '#FFB74D', '#FFD54F',
-  '#FFF59D', '#DCE775', '#AED581', '#81C784', '#4DB6AC', '#80DEEA',
-  '#81D4FA', '#64B5F6', '#7986CB', '#B39DDB', '#CE93D8', '#F5E6D3',
-  '#D7B899', '#A1887F', '#6D4C41', '#BDBDBD', '#757575', '#333333',
-]
+
+const COLORS_KEY = 'colorbook.colors'
+interface ColorPrefs {
+  paletteId: string
+  /** Last colour picked with the free colour picker. */
+  customColor: string | null
+}
+function loadColorPrefs(): ColorPrefs {
+  try {
+    const v = JSON.parse(localStorage.getItem(COLORS_KEY) ?? '{}')
+    return { paletteId: paletteById(v.paletteId ?? PALETTES[0].id).id, customColor: v.customColor ?? null }
+  } catch {
+    return { paletteId: PALETTES[0].id, customColor: null }
+  }
+}
+const colorPrefs = loadColorPrefs()
+const saveColorPrefs = (p: ColorPrefs) => localStorage.setItem(COLORS_KEY, JSON.stringify(p))
 
 /** Parent settings, kept on the device. */
 export interface Settings {
@@ -42,6 +54,8 @@ interface BoardState {
   /** Sticker with the transform handles (sticker tool only). */
   selectedSticker: string | null
   color: string
+  paletteId: string
+  customColor: string | null
   sizeIndex: number
   insideLines: boolean
   pageId: string
@@ -54,6 +68,9 @@ interface BoardState {
   setTool: (tool: Tool) => void
   selectSticker: (id: string | null) => void
   setColor: (color: string) => void
+  setPalette: (id: string) => void
+  /** Pick any colour (free colour picker); remembered as the custom swatch. */
+  setCustomColor: (color: string) => void
   setSizeIndex: (i: number) => void
   toggleInsideLines: () => void
   /** Open a page in the painter. */
@@ -77,7 +94,9 @@ export const useBoard = create<BoardState>()((set) => ({
   galleryFilter: 'all',
   tool: 'pen',
   selectedSticker: null,
-  color: PALETTE[1],
+  color: paletteById(colorPrefs.paletteId).colors[1],
+  paletteId: colorPrefs.paletteId,
+  customColor: colorPrefs.customColor,
   sizeIndex: 1,
   insideLines: true,
   pageId: PAGES.some((p) => p.id === lastPage) ? lastPage! : PAGES[0].id,
@@ -87,7 +106,18 @@ export const useBoard = create<BoardState>()((set) => ({
   thumbs: {},
   setTool: (tool) => set((s) => ({ tool, selectedSticker: tool === 'sticker' ? s.selectedSticker : null })),
   selectSticker: (selectedSticker) => set({ selectedSticker }),
-  setColor: (color) => set((s) => ({ color, tool: s.tool === 'eraser' ? 'pen' : s.tool })),
+  setColor: (color) =>
+    set((s) => ({ color, tool: s.tool === 'eraser' || s.tool === 'sticker' ? 'pen' : s.tool })),
+  setPalette: (paletteId) =>
+    set((s) => {
+      saveColorPrefs({ paletteId, customColor: s.customColor })
+      return { paletteId }
+    }),
+  setCustomColor: (customColor) =>
+    set((s) => {
+      saveColorPrefs({ paletteId: s.paletteId, customColor })
+      return { customColor, color: customColor, tool: s.tool === 'eraser' || s.tool === 'sticker' ? 'pen' : s.tool }
+    }),
   setSizeIndex: (sizeIndex) => set({ sizeIndex }),
   toggleInsideLines: () => set((s) => ({ insideLines: !s.insideLines })),
   openPage: (pageId) => {
