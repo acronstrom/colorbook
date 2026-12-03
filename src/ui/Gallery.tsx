@@ -2,14 +2,16 @@ import { useRef } from 'react'
 import { CATEGORIES, PAGES, categoryById, isFreePage, newFreePageId, pageById } from '../pages'
 import { useBoard } from '../store'
 
-const FILTERS = [
+const ALL_FILTERS = [
   { id: 'all', title: 'Alla', icon: '✨', color: '#FFF8E1' },
   ...CATEGORIES,
   { id: 'mine', title: 'Mina', icon: '⭐', color: '#F3E5F5' },
 ]
 
 export function Gallery() {
-  const { galleryFilter, setGalleryFilter, thumbs, openPage, setSettingsOpen } = useBoard()
+  const { galleryFilter, setGalleryFilter, thumbs, openPage, setSettingsOpen, importedPages } = useBoard()
+  // "Mina böcker" only once the parent has imported something.
+  const FILTERS = ALL_FILTERS.filter((f) => f.id !== 'bocker' || importedPages.length > 0)
 
   // Parent gate: hold the title for 2 s to open the settings.
   const holdTimer = useRef(0)
@@ -28,12 +30,14 @@ export function Gallery() {
   const showNewPaper = galleryFilter === 'all' || galleryFilter === 'fritt'
   const pages =
     galleryFilter === 'all'
-      ? [...freePages, ...PAGES]
+      ? [...freePages, ...importedPages, ...PAGES]
       : galleryFilter === 'mine'
-        ? [...freePages, ...PAGES.filter((p) => thumbs[p.id])]
+        ? [...freePages, ...[...importedPages, ...PAGES].filter((p) => thumbs[p.id])]
         : galleryFilter === 'fritt'
           ? freePages
-          : PAGES.filter((p) => p.category === galleryFilter)
+          : galleryFilter === 'bocker'
+            ? importedPages
+            : PAGES.filter((p) => p.category === galleryFilter)
 
   return (
     <div className="gallery">
@@ -86,7 +90,7 @@ export function Gallery() {
             aria-label={p.title}
           >
             <div className="card-img">
-              <img src={thumbs[p.id] ?? p.url} alt="" draggable={false} />
+              <img src={thumbs[p.id] ?? p.thumbUrl ?? p.url} alt="" draggable={false} />
             </div>
             <span className="card-title">{p.title}</span>
             {thumbs[p.id] && (

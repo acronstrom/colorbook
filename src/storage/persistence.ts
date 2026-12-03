@@ -1,7 +1,8 @@
 import type { PaintEngine } from '../engine/PaintEngine'
-import { pageById } from '../pages'
+import { PAGES, isImportedPage, pageById } from '../pages'
 import { useBoard } from '../store'
 import { db, loadThumbs } from './db'
+import { importedPageUrl, loadLibrary } from './library'
 
 /** Save this long after the last change (strokes keep coming while a child paints). */
 const SAVE_DELAY_MS = 1200
@@ -40,6 +41,7 @@ export class Persistence {
     // Ask Safari not to evict our data (granted more readily for home-screen apps).
     void navigator.storage?.persist?.().catch(() => {})
 
+    void loadLibrary()
     void loadThumbs().then((thumbs) => {
       for (const [id, blob] of Object.entries(thumbs)) useBoard.getState().setThumb(id, blob)
     })
@@ -59,8 +61,20 @@ export class Persistence {
     this.currentPageId = pageId
     try {
       const saved = await db.paintings.get(pageId)
+      // Imported pages live in the database, not on the server.
+      const url = isImportedPage(pageId) ? await importedPageUrl(pageId) : pageById(pageId).url
       if (this.currentPageId !== pageId) return // a newer openPage won
-      await this.engine.loadPage(pageById(pageId).url, saved?.paint, saved?.stickers)
+      if (url === null) {
+        // The book was deleted: fall back to the first page (this effect runs again).
+        this.currentPageId = null
+        useBoard.setState({ pageId: PAGES[0].id })
+        return
+      }
+      try {
+        await this.engine.loadPage(url, saved?.paint, saved?.stickers)
+      } finally {
+        if (url.startsWith('blob:')) URL.revokeObjectURL(url)
+      }
       if (this.currentPageId === pageId) this.savedRevision = this.engine.revision
     } finally {
       if (this.currentPageId === pageId) this.loading = false

@@ -34,10 +34,14 @@ export default defineConfig({
       workbox: {
         // Precache the app shell and every coloring page, so all of it works offline.
         globPatterns: ['**/*.{js,css,html,svg,png,webmanifest}'],
+        // pdf.js is only needed when a parent imports a book (online): keep it out of the install.
+        globIgnores: ['**/pdf-*.js', '**/pdf.worker*'],
         maximumFileSizeToCacheInBytes: 3 * 1024 * 1024,
         cleanupOutdatedCaches: true,
       },
     }),
   ],
   server: { host: true },
+  // The lazily loaded pdf.js chunk is ~500 kB and its worker ~1.3 MB; that's expected.
+  build: { chunkSizeWarningLimit: 1400 },
 })

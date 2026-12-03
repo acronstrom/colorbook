@@ -64,7 +64,9 @@ async function saveImage(engine: PaintEngine) {
 }
 
 export function TopBar({ engine, onHome }: { engine: PaintEngine; onHome: () => void }) {
+  // importedPages: re-render once imported books (and their titles) have loaded.
   const { pageId, canUndo, canRedo, resetView } = useBoard()
+  useBoard((s) => s.importedPages)
   return (
     <header className="bar top">
       <div className="group">

@@ -1,6 +1,6 @@
 import { create } from 'zustand'
 import type { Tool } from './engine/types'
-import { PAGES, isKnownPage } from './pages'
+import { PAGES, isKnownPage, type Page } from './pages'
 import { PALETTES, paletteById } from './palettes'
 
 /** Brush diameters in page pixels (page is 2048 px). */
@@ -85,6 +85,18 @@ interface BoardState {
   setHistory: (canUndo: boolean, canRedo: boolean) => void
   resetView: () => void
   setThumb: (pageId: string, blob: Blob) => void
+  /** Forget saved-painting thumbnails (their paintings were deleted). */
+  removeThumbs: (pageIds: string[]) => void
+  /** Imported coloring books and their pages (gallery order). */
+  books: LibraryBook[]
+  importedPages: Page[]
+  setLibrary: (books: LibraryBook[], importedPages: Page[]) => void
+}
+
+export interface LibraryBook {
+  id: string
+  title: string
+  pageCount: number
 }
 
 const LAST_PAGE_KEY = 'colorbook.lastPage'
@@ -146,4 +158,16 @@ export const useBoard = create<BoardState>()((set) => ({
       if (old) URL.revokeObjectURL(old)
       return { thumbs: { ...s.thumbs, [pageId]: URL.createObjectURL(blob) } }
     }),
+  removeThumbs: (pageIds) =>
+    set((s) => {
+      const thumbs = { ...s.thumbs }
+      for (const id of pageIds) {
+        if (thumbs[id]) URL.revokeObjectURL(thumbs[id])
+        delete thumbs[id]
+      }
+      return { thumbs }
+    }),
+  books: [],
+  importedPages: [],
+  setLibrary: (books, importedPages) => set({ books, importedPages }),
 }))

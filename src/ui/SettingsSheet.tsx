@@ -1,4 +1,5 @@
 import { useBoard } from '../store'
+import { BooksSection } from './BooksSection'
 
 const PREDICTION_OPTIONS = [
   { ms: 0, label: 'Av' },
@@ -21,6 +22,8 @@ export function SettingsSheet({ predictOverride }: { predictOverride: number | n
         onClick={(e) => e.stopPropagation()}
       >
         <h2>⚙️ Föräldrainställningar</h2>
+
+        <BooksSection />
 
         <section>
           <h3>Förutsägelse av pennan</h3>
