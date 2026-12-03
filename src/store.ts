@@ -71,6 +71,9 @@ interface BoardState {
   /** Bottom tool bar collapsed to a small button, for more drawing room. */
   toolbarHidden: boolean
   setToolbarHidden: (hidden: boolean) => void
+  /** Top menu bar collapsed to a small button. */
+  topBarHidden: boolean
+  setTopBarHidden: (hidden: boolean) => void
   setTool: (tool: Tool) => void
   selectSticker: (id: string | null) => void
   setColor: (color: string) => void
@@ -126,6 +129,8 @@ export const useBoard = create<BoardState>()((set) => ({
   thumbs: {},
   toolbarHidden: false,
   setToolbarHidden: (toolbarHidden) => set({ toolbarHidden }),
+  topBarHidden: false,
+  setTopBarHidden: (topBarHidden) => set({ topBarHidden }),
   setTool: (tool) => set((s) => ({ tool, selectedSticker: tool === 'sticker' ? s.selectedSticker : null })),
   selectSticker: (selectedSticker) => set({ selectedSticker }),
   setColor: (color) =>

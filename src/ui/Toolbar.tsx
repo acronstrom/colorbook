@@ -65,10 +65,26 @@ async function saveImage(engine: PaintEngine) {
 
 export function TopBar({ engine, onHome }: { engine: PaintEngine; onHome: () => void }) {
   // importedPages: re-render once imported books (and their titles) have loaded.
-  const { pageId, canUndo, canRedo, resetView } = useBoard()
+  const { pageId, canUndo, canRedo, resetView, topBarHidden, setTopBarHidden } = useBoard()
   useBoard((s) => s.importedPages)
+
+  if (topBarHidden) {
+    return (
+      <button
+        className="top-btn topbar-show"
+        onClick={() => setTopBarHidden(false)}
+        aria-label="Visa menyn"
+      >
+        <ChevronIcon />
+      </button>
+    )
+  }
+
   return (
     <header className="bar top">
+      <button className="topbar-hide" onClick={() => setTopBarHidden(true)} aria-label="Göm menyn">
+        <ChevronIcon up />
+      </button>
       <div className="group">
         <button className="top-btn c-home" onClick={onHome} aria-label="Till galleriet">
           <HomeIcon />

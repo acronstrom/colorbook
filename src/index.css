@@ -742,3 +742,37 @@ button {
   font-weight: 800;
   color: var(--ink);
 }
+
+/* ---------- hide / show the top menu ---------- */
+.bar.top {
+  position: relative;
+}
+.topbar-hide {
+  position: absolute;
+  right: 18px;
+  bottom: -36px;
+  width: 80px;
+  height: 36px;
+  display: grid;
+  place-items: center;
+  border-radius: 0 0 18px 18px;
+  background: var(--bar);
+  box-shadow: 0 5px 8px rgba(122, 92, 62, 0.1);
+}
+.topbar-hide svg {
+  width: 28px;
+  height: 28px;
+}
+.topbar-show {
+  position: absolute;
+  z-index: 2;
+  right: calc(18px + env(safe-area-inset-right));
+  top: calc(14px + env(safe-area-inset-top));
+  width: 64px;
+  height: 56px;
+  border-radius: 28px;
+}
+.topbar-show svg {
+  width: 30px;
+  height: 30px;
+}
