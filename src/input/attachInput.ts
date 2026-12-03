@@ -18,6 +18,8 @@ export interface InputCallbacks {
  *  - Once a Pencil has been seen, fingers never draw: one finger pans, two pinch-zoom.
  *    Before that (phone / no pencil) a single finger draws, two fingers pinch.
  *  - While the Pencil is down every touch is ignored (palm rejection).
+ *  - Sticker tool: one pointer is left to Konva (drag / transform handles);
+ *    two fingers still pinch-zoom the page.
  */
 export function attachInput(el: HTMLElement, stage: Konva.Stage, engine: PaintEngine, cb: InputCallbacks) {
   let penSeen = false
@@ -63,8 +65,15 @@ export function attachInput(el: HTMLElement, stage: Konva.Stage, engine: PaintEn
     setView(s, c.x - pinch.anchor.x * s, c.y - pinch.anchor.y * s)
   }
 
+  const stopStickerDrags = () => {
+    for (const node of stage.find('.sticker')) if (node.isDragging()) node.stopDrag()
+  }
+
   const onDown = (e: PointerEvent) => {
-    e.preventDefault()
+    const stickerMode = useBoard.getState().tool === 'sticker'
+    // Not in sticker mode: Konva drags with mouse/touch events, and preventDefault
+    // here would suppress the mouse ones. (touch-action: none still blocks scrolling.)
+    if (!stickerMode) e.preventDefault()
     const r = el.getBoundingClientRect()
     const pt = local(e, r)
 
@@ -77,9 +86,11 @@ export function attachInput(el: HTMLElement, stage: Konva.Stage, engine: PaintEn
           engine.cancelStroke()
           drawingId = null
         }
+        stopStickerDrags()
         startPinch()
         return
       }
+      if (stickerMode) return
       if (penSeen) {
         panLast = pt
         return
@@ -99,9 +110,10 @@ export function attachInput(el: HTMLElement, stage: Konva.Stage, engine: PaintEn
       }
     }
 
-    if (drawingId !== null) return
+    if (drawingId !== null || stickerMode) return
     const st = useBoard.getState()
     const p = toPage(pt)
+    if (st.tool === 'sticker') return
     if (st.tool === 'fill') {
       engine.fill(p.x, p.y, st.color)
       return
@@ -170,7 +182,8 @@ export function attachInput(el: HTMLElement, stage: Konva.Stage, engine: PaintEn
   const onUp = (e: PointerEvent) => {
     if (e.pointerType === 'touch' && touches.delete(e.pointerId)) {
       if (touches.size < 2) pinch = null
-      panLast = touches.size === 1 ? [...touches.values()][0] : null
+      const stickerMode = useBoard.getState().tool === 'sticker'
+      panLast = touches.size === 1 && !stickerMode ? [...touches.values()][0] : null
     }
     if (e.pointerId === drawingId) {
       engine.endStroke()

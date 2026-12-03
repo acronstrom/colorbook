@@ -7,7 +7,8 @@ import {
   type RegionMap,
   type RegionMask,
 } from './regions'
-import type { StrokeStyle } from './types'
+import { STICKER_SIZE, drawSticker } from './stickers'
+import type { Sticker, StrokeStyle } from './types'
 
 type Box = { x: number; y: number; w: number; h: number }
 type Patch = { x: number; y: number; before: ImageData; after: ImageData }
@@ -17,8 +18,9 @@ type Patch = { x: number; y: number; before: ImageData; after: ImageData }
  * stroke – a stroke started or ended (view should (re)configure mask/grain/colour)
  * page   – new page loaded
  * history – undo/redo availability changed
+ * stickers – stickers added, moved or removed
  */
-export type ChangeKind = 'paint' | 'live' | 'stroke' | 'page' | 'history'
+export type ChangeKind = 'paint' | 'live' | 'stroke' | 'page' | 'history' | 'stickers'
 
 interface ActiveStroke {
   style: StrokeStyle
@@ -182,6 +184,9 @@ export class PaintEngine {
    */
   revision = 0
 
+  /** Stickers on the current page (drawn above the line art). */
+  stickers: Sticker[] = []
+
   private listeners = new Set<(kind: ChangeKind) => void>()
   private readonly snapshot = makeCanvas(PAGE_SIZE, PAGE_SIZE)
   private readonly paintCtx = this.paint.getContext('2d')!
@@ -219,7 +224,7 @@ export class PaintEngine {
   }
 
   /** Load a page's line art, optionally restoring a saved paint layer (PNG). */
-  async loadPage(url: string, savedPaint?: Blob | null) {
+  async loadPage(url: string, savedPaint?: Blob | null, savedStickers: Sticker[] = []) {
     const token = ++this.loadToken
     this.regions = null
     const [img, saved] = await Promise.all([
@@ -260,9 +265,11 @@ export class PaintEngine {
       saved.close()
     }
     this.liveCtx.clearRect(0, 0, S, S)
+    this.stickers = savedStickers.map((st) => ({ ...st }))
     this.undoStack = []
     this.redoStack = []
     this.onChange('page')
+    this.onChange('stickers')
     this.onChange('history')
   }
 
@@ -547,6 +554,35 @@ export class PaintEngine {
     this.paintCtx.clearRect(0, 0, S, S)
     this.pushPatch({ x: 0, y: 0, before, after: this.paintCtx.getImageData(0, 0, S, S) })
     this.onChange('paint')
+    if (this.stickers.length) {
+      this.stickers = []
+      this.stickersChanged()
+    }
+  }
+
+  // ---------- stickers ----------
+
+  addSticker(sticker: Omit<Sticker, 'id'>): Sticker {
+    const st = { ...sticker, id: `st-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 7)}` }
+    this.stickers = [...this.stickers, st]
+    this.stickersChanged()
+    return st
+  }
+
+  updateSticker(id: string, patch: Partial<Omit<Sticker, 'id'>>) {
+    this.stickers = this.stickers.map((st) => (st.id === id ? { ...st, ...patch } : st))
+    this.stickersChanged()
+  }
+
+  removeSticker(id: string) {
+    this.stickers = this.stickers.filter((st) => st.id !== id)
+    this.stickersChanged()
+  }
+
+  /** Stickers aren't part of the bitmap undo history, but they must be saved. */
+  private stickersChanged() {
+    this.revision++
+    this.onChange('stickers')
   }
 
   private pushPatch(p: Patch) {
@@ -584,6 +620,16 @@ export class PaintEngine {
     ctx.fillRect(0, 0, size, size)
     ctx.drawImage(this.paint, 0, 0, size, size)
     ctx.drawImage(this.lineArt, 0, 0, size, size)
+    const f = size / PAGE_SIZE
+    for (const st of this.stickers) {
+      ctx.save()
+      ctx.translate(st.x * f, st.y * f)
+      ctx.rotate((st.rotation * Math.PI) / 180)
+      ctx.scale(st.scale * f, st.scale * f)
+      ctx.translate(-STICKER_SIZE / 2, -STICKER_SIZE / 2)
+      drawSticker(ctx, st.emoji)
+      ctx.restore()
+    }
     return out
   }
 

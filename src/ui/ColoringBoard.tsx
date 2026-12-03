@@ -5,6 +5,8 @@ import type { PaintEngine } from '../engine/PaintEngine'
 import { PAGE_SIZE } from '../engine/regions'
 import { attachInput } from '../input/attachInput'
 import { BRUSH_SIZES, useBoard } from '../store'
+import { StickerLayer } from './StickerLayer'
+import { viewport } from './viewport'
 
 // Cap at 2: a 3× iPad canvas costs a lot of fill-rate for no visible gain.
 Konva.pixelRatio = Math.min(window.devicePixelRatio || 1, 2)
@@ -82,6 +84,13 @@ export function ColoringBoard({ engine }: { engine: PaintEngine }) {
   }, [box.w, box.h, hasStage, pageId, viewResetTick])
 
   useEffect(() => {
+    viewport.stage = stageRef.current
+    return () => {
+      viewport.stage = null
+    }
+  }, [hasStage])
+
+  useEffect(() => {
     const st = stageRef.current
     if (!st || !hasStage) return
     return attachInput(st.container(), st, engine, {
@@ -89,7 +98,7 @@ export function ColoringBoard({ engine }: { engine: PaintEngine }) {
         const c = hoverRef.current
         if (!c) return
         const { tool, sizeIndex, color } = useBoard.getState()
-        if (!p || tool === 'fill') {
+        if (!p || tool === 'fill' || tool === 'sticker') {
           c.visible(false)
         } else {
           const r = (BRUSH_SIZES[sizeIndex] / 2) * (tool === 'eraser' ? 1.4 : 1)
@@ -110,7 +119,16 @@ export function ColoringBoard({ engine }: { engine: PaintEngine }) {
   return (
     <div ref={wrapRef} className="board">
       {hasStage && (
-        <Stage ref={stageRef} width={box.w} height={box.h}>
+        <Stage
+          ref={stageRef}
+          width={box.w}
+          height={box.h}
+          onPointerDown={(e) => {
+            // Tapping empty page with the sticker tool deselects.
+            const { tool, selectSticker } = useBoard.getState()
+            if (tool === 'sticker' && e.target === e.target.getStage()) selectSticker(null)
+          }}
+        >
           <Layer listening={false}>
             <Rect
               width={PAGE_SIZE}
@@ -154,6 +172,7 @@ export function ColoringBoard({ engine }: { engine: PaintEngine }) {
           <Layer listening={false}>
             <KImage image={engine.lineArt} width={PAGE_SIZE} height={PAGE_SIZE} />
           </Layer>
+          <StickerLayer engine={engine} />
           <Layer ref={uiLayer} listening={false}>
             <Circle
               ref={hoverRef}

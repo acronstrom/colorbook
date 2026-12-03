@@ -39,6 +39,8 @@ interface BoardState {
   settingsOpen: boolean
   galleryFilter: GalleryFilter
   tool: Tool
+  /** Sticker with the transform handles (sticker tool only). */
+  selectedSticker: string | null
   color: string
   sizeIndex: number
   insideLines: boolean
@@ -50,6 +52,7 @@ interface BoardState {
   /** Object URLs of saved-painting thumbnails, by page id. */
   thumbs: Record<string, string>
   setTool: (tool: Tool) => void
+  selectSticker: (id: string | null) => void
   setColor: (color: string) => void
   setSizeIndex: (i: number) => void
   toggleInsideLines: () => void
@@ -73,6 +76,7 @@ export const useBoard = create<BoardState>()((set) => ({
   settingsOpen: false,
   galleryFilter: 'all',
   tool: 'pen',
+  selectedSticker: null,
   color: PALETTE[1],
   sizeIndex: 1,
   insideLines: true,
@@ -81,13 +85,14 @@ export const useBoard = create<BoardState>()((set) => ({
   canRedo: false,
   viewResetTick: 0,
   thumbs: {},
-  setTool: (tool) => set({ tool }),
+  setTool: (tool) => set((s) => ({ tool, selectedSticker: tool === 'sticker' ? s.selectedSticker : null })),
+  selectSticker: (selectedSticker) => set({ selectedSticker }),
   setColor: (color) => set((s) => ({ color, tool: s.tool === 'eraser' ? 'pen' : s.tool })),
   setSizeIndex: (sizeIndex) => set({ sizeIndex }),
   toggleInsideLines: () => set((s) => ({ insideLines: !s.insideLines })),
   openPage: (pageId) => {
     localStorage.setItem(LAST_PAGE_KEY, pageId)
-    set({ pageId, view: 'paint' })
+    set({ pageId, view: 'paint', selectedSticker: null })
   },
   showGallery: () => set({ view: 'gallery' }),
   updateSettings: (patch) =>

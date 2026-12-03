@@ -28,7 +28,7 @@ export class Persistence {
   /** Wire up listeners; returns a cleanup function. */
   start() {
     const unsubscribe = this.engine.subscribe((kind) => {
-      if (kind === 'history' && this.isDirty()) this.schedule()
+      if ((kind === 'history' || kind === 'stickers') && this.isDirty()) this.schedule()
     })
     const onHide = () => {
       if (document.visibilityState === 'hidden') void this.flush()
@@ -60,7 +60,7 @@ export class Persistence {
     try {
       const saved = await db.paintings.get(pageId)
       if (this.currentPageId !== pageId) return // a newer openPage won
-      await this.engine.loadPage(pageById(pageId).url, saved?.paint)
+      await this.engine.loadPage(pageById(pageId).url, saved?.paint, saved?.stickers)
       if (this.currentPageId === pageId) this.savedRevision = this.engine.revision
     } finally {
       if (this.currentPageId === pageId) this.loading = false
@@ -94,12 +94,13 @@ export class Persistence {
     // Capture page + revision first: toBlob snapshots the pixels at call time.
     const pageId = this.currentPageId!
     const revision = this.engine.revision
+    const stickers = this.engine.stickers.map((st) => ({ ...st }))
     try {
       const [paint, thumb] = await Promise.all([
         this.engine.exportPaintBlob(),
         this.engine.exportThumbBlob(),
       ])
-      await db.paintings.put({ pageId, paint, thumb, updatedAt: Date.now() })
+      await db.paintings.put({ pageId, paint, thumb, stickers, updatedAt: Date.now() })
       if (this.currentPageId === pageId) this.savedRevision = revision
       useBoard.getState().setThumb(pageId, thumb)
     } catch (err) {

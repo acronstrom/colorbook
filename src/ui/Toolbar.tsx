@@ -1,14 +1,31 @@
 import type { PaintEngine } from '../engine/PaintEngine'
+import { STICKER_EMOJIS, STICKER_SIZE } from '../engine/stickers'
 import type { Tool } from '../engine/types'
 import { pageById } from '../pages'
 import { BRUSH_SIZES, PALETTE, useBoard } from '../store'
+import { visiblePageCenter } from './viewport'
 
 const TOOLS: { id: Tool; icon: string; label: string }[] = [
   { id: 'pen', icon: '🖌️', label: 'Pensel' },
   { id: 'crayon', icon: '🖍️', label: 'Krita' },
   { id: 'fill', icon: '🪣', label: 'Fyll' },
   { id: 'eraser', icon: '🧽', label: 'Sudd' },
+  { id: 'sticker', icon: '🌟', label: 'Klistermärken' },
 ]
+
+/** Drop a sticker in the middle of what's on screen, ~100 px big whatever the zoom. */
+function placeSticker(engine: PaintEngine, emoji: string) {
+  const { x, y, scale } = visiblePageCenter()
+  const jitter = () => (Math.random() - 0.5) * 120
+  const st = engine.addSticker({
+    emoji,
+    x: x + jitter(),
+    y: y + jitter(),
+    rotation: (Math.random() - 0.5) * 20,
+    scale: Math.min(3, Math.max(0.4, 110 / (STICKER_SIZE * scale))),
+  })
+  useBoard.getState().selectSticker(st.id)
+}
 
 async function saveImage(engine: PaintEngine) {
   const blob = await engine.exportBlob()
@@ -53,9 +70,21 @@ export function TopBar({ engine, onHome }: { engine: PaintEngine; onHome: () => 
   )
 }
 
-export function BottomBar() {
-  const { tool, setTool, color, setColor, sizeIndex, setSizeIndex, insideLines, toggleInsideLines } =
-    useBoard()
+export function BottomBar({ engine }: { engine: PaintEngine }) {
+  const {
+    tool,
+    setTool,
+    color,
+    setColor,
+    sizeIndex,
+    setSizeIndex,
+    insideLines,
+    toggleInsideLines,
+    selectedSticker,
+    selectSticker,
+  } = useBoard()
+  const stickerMode = tool === 'sticker'
+
   return (
     <footer className="bar bottom">
       <div className="group">
@@ -69,38 +98,72 @@ export function BottomBar() {
             {t.icon}
           </button>
         ))}
-        <button
-          className={`icon tool ${insideLines ? 'active' : ''}`}
-          onClick={toggleInsideLines}
-          aria-label="Håll dig innanför linjerna"
-          title="Innanför linjerna"
-        >
-          🎯
-        </button>
-      </div>
-      <div className="group sizes">
-        {BRUSH_SIZES.map((s, i) => (
+        {!stickerMode && (
           <button
-            key={s}
-            className={`size ${sizeIndex === i ? 'active' : ''}`}
-            onClick={() => setSizeIndex(i)}
-            aria-label={`Storlek ${i + 1}`}
+            className={`icon tool ${insideLines ? 'active' : ''}`}
+            onClick={toggleInsideLines}
+            aria-label="Håll dig innanför linjerna"
+            title="Innanför linjerna"
           >
-            <span style={{ width: 8 + i * 9, height: 8 + i * 9, background: color }} />
+            🎯
           </button>
-        ))}
+        )}
       </div>
-      <div className="palette">
-        {PALETTE.map((c) => (
+
+      {stickerMode ? (
+        <>
           <button
-            key={c}
-            className={`swatch ${c === color ? 'active' : ''}`}
-            style={{ background: c }}
-            onClick={() => setColor(c)}
-            aria-label={c}
-          />
-        ))}
-      </div>
+            className="icon"
+            disabled={!selectedSticker}
+            onClick={() => {
+              if (!selectedSticker) return
+              engine.removeSticker(selectedSticker)
+              selectSticker(null)
+            }}
+            aria-label="Ta bort klistermärke"
+          >
+            ❌
+          </button>
+          <div className="palette stickers">
+            {STICKER_EMOJIS.map((emoji) => (
+              <button
+                key={emoji}
+                className="sticker-btn"
+                onClick={() => placeSticker(engine, emoji)}
+                aria-label={`Klistermärke ${emoji}`}
+              >
+                {emoji}
+              </button>
+            ))}
+          </div>
+        </>
+      ) : (
+        <>
+          <div className="group sizes">
+            {BRUSH_SIZES.map((s, i) => (
+              <button
+                key={s}
+                className={`size ${sizeIndex === i ? 'active' : ''}`}
+                onClick={() => setSizeIndex(i)}
+                aria-label={`Storlek ${i + 1}`}
+              >
+                <span style={{ width: 8 + i * 9, height: 8 + i * 9, background: color }} />
+              </button>
+            ))}
+          </div>
+          <div className="palette">
+            {PALETTE.map((c) => (
+              <button
+                key={c}
+                className={`swatch ${c === color ? 'active' : ''}`}
+                style={{ background: c }}
+                onClick={() => setColor(c)}
+                aria-label={c}
+              />
+            ))}
+          </div>
+        </>
+      )}
     </footer>
   )
 }
