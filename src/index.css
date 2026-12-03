@@ -624,6 +624,61 @@ button {
   color: #26c6da;
 }
 
+/* delete button on free drawings + confirmation */
+.card-wrap {
+  position: relative;
+  display: grid;
+}
+.card-delete {
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 52px;
+  height: 52px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 3px 8px rgba(122, 92, 62, 0.25);
+}
+.card-delete svg {
+  width: 34px;
+  height: 34px;
+}
+.sheet.confirm {
+  width: min(400px, 100%);
+  text-align: center;
+}
+.sheet.confirm img {
+  width: 160px;
+  height: 160px;
+  border-radius: 16px;
+  background: #fff;
+  box-shadow: 0 2px 8px rgba(122, 92, 62, 0.2);
+  margin-bottom: 12px;
+}
+.confirm-buttons {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+.confirm-buttons button {
+  min-height: 60px;
+  border-radius: 16px;
+  font-size: 18px;
+  font-weight: 700;
+}
+.confirm-keep {
+  background: #e8f5e9;
+  color: var(--ink);
+  box-shadow: 0 4px 0 #c8e6c9;
+}
+.confirm-delete {
+  background: #ffebee;
+  color: #c62828;
+  box-shadow: 0 4px 0 #ffcdd2;
+}
+
 /* ---------- parent settings: imported books ---------- */
 .sheet {
   max-height: calc(100dvh - 40px);

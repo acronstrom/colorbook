@@ -1,6 +1,7 @@
-import { useRef } from 'react'
+import { useRef, useState } from 'react'
 import { CATEGORIES, PAGES, categoryById, isFreePage, newFreePageId, pageById, type Page } from '../pages'
 import { useBoard } from '../store'
+import { TrashIcon } from './icons'
 
 const ALL_FILTERS = [
   { id: 'all', title: 'Alla', icon: '✨', color: '#FFF8E1' },
@@ -8,7 +9,9 @@ const ALL_FILTERS = [
   { id: 'mine', title: 'Mina', icon: '⭐', color: '#F3E5F5' },
 ]
 
-export function Gallery() {
+export function Gallery({ onDeletePainting }: { onDeletePainting: (pageId: string) => Promise<void> }) {
+  /** Free drawing waiting for "really delete?" confirmation. */
+  const [toDelete, setToDelete] = useState<Page | null>(null)
   const {
     galleryFilter,
     setGalleryFilter,
@@ -136,25 +139,65 @@ export function Gallery() {
             )
           })}
         {pages.map((p) => (
-          <button
-            key={p.id}
-            className="card"
-            style={{ background: categoryById(p.category)?.color }}
-            onClick={() => openPage(p.id)}
-            aria-label={p.title}
-          >
-            <div className="card-img">
-              <img src={thumbs[p.id] ?? p.thumbUrl ?? p.url} alt="" draggable={false} />
-            </div>
-            <span className="card-title">{inFolder ? `Sida ${p.pageNumber}` : p.title}</span>
-            {thumbs[p.id] && (
-              <span className="badge" aria-label="Påbörjad">
-                ⭐
-              </span>
+          <div key={p.id} className="card-wrap">
+            <button
+              className="card"
+              style={{ background: categoryById(p.category)?.color }}
+              onClick={() => openPage(p.id)}
+              aria-label={p.title}
+            >
+              <div className="card-img">
+                <img src={thumbs[p.id] ?? p.thumbUrl ?? p.url} alt="" draggable={false} />
+              </div>
+              <span className="card-title">{inFolder ? `Sida ${p.pageNumber}` : p.title}</span>
+              {thumbs[p.id] && (
+                <span className="badge" aria-label="Påbörjad">
+                  ⭐
+                </span>
+              )}
+            </button>
+            {isFreePage(p.id) && (
+              <button
+                className="card-delete"
+                onClick={() => setToDelete(p)}
+                aria-label="Ta bort teckningen"
+              >
+                <TrashIcon />
+              </button>
             )}
-          </button>
+          </div>
         ))}
       </div>
+
+      {toDelete && (
+        <div className="sheet-backdrop" onClick={() => setToDelete(null)}>
+          <div
+            className="sheet confirm"
+            role="alertdialog"
+            aria-label="Ta bort teckningen?"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <img src={thumbs[toDelete.id]} alt="" />
+            <h2>Ta bort teckningen?</h2>
+            <p className="hint">Den går inte att få tillbaka.</p>
+            <div className="confirm-buttons">
+              <button className="confirm-keep" onClick={() => setToDelete(null)}>
+                Nej, behåll
+              </button>
+              <button
+                className="confirm-delete"
+                onClick={() => {
+                  const id = toDelete.id
+                  setToDelete(null)
+                  void onDeletePainting(id)
+                }}
+              >
+                Ja, ta bort
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
 
       {pages.length === 0 && !showNewPaper && !(showBooks && books.length > 0) && (
         <p className="empty">Här samlas dina målningar när du har börjat måla! 🖍️</p>

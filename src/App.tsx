@@ -53,7 +53,7 @@ export default function App() {
   if (view === 'gallery') {
     return (
       <>
-        <Gallery />
+        <Gallery onDeletePainting={(id) => persistence.deletePainting(id)} />
         <SettingsSheet predictOverride={predictOverride} />
       </>
     )
