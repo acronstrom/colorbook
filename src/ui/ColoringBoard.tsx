@@ -45,6 +45,8 @@ export function ColoringBoard({ engine }: { engine: PaintEngine }) {
   // Engine → Konva redraws. Stroke updates already arrive once per animation frame,
   // so draw synchronously: batchDraw() could push the pixels to the *next* frame.
   useEffect(() => {
+    // The page may have loaded (and reset its history) before we subscribed.
+    setHistory(engine.canUndo, engine.canRedo)
     return engine.subscribe((kind) => {
       switch (kind) {
         case 'paint':

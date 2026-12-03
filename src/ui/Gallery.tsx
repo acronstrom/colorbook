@@ -1,5 +1,5 @@
 import { useRef } from 'react'
-import { CATEGORIES, PAGES, categoryById } from '../pages'
+import { CATEGORIES, PAGES, categoryById, isFreePage, newFreePageId, pageById } from '../pages'
 import { useBoard } from '../store'
 
 const FILTERS = [
@@ -19,12 +19,21 @@ export function Gallery() {
   }
   const cancelHold = () => clearTimeout(holdTimer.current)
 
+  // Saved free drawings, newest first (ids end in a timestamp).
+  const freePages = Object.keys(thumbs)
+    .filter(isFreePage)
+    .sort()
+    .reverse()
+    .map(pageById)
+  const showNewPaper = galleryFilter === 'all' || galleryFilter === 'fritt'
   const pages =
     galleryFilter === 'all'
-      ? PAGES
+      ? [...freePages, ...PAGES]
       : galleryFilter === 'mine'
-        ? PAGES.filter((p) => thumbs[p.id])
-        : PAGES.filter((p) => p.category === galleryFilter)
+        ? [...freePages, ...PAGES.filter((p) => thumbs[p.id])]
+        : galleryFilter === 'fritt'
+          ? freePages
+          : PAGES.filter((p) => p.category === galleryFilter)
 
   return (
     <div className="gallery">
@@ -55,6 +64,19 @@ export function Gallery() {
       </nav>
 
       <div className="grid">
+        {showNewPaper && (
+          <button
+            className="card new-paper"
+            style={{ background: categoryById('fritt')?.color }}
+            onClick={() => openPage(newFreePageId())}
+            aria-label="Nytt blankt papper"
+          >
+            <div className="card-img">
+              <span className="new-paper-plus">+</span>
+            </div>
+            <span className="card-title">Nytt papper</span>
+          </button>
+        )}
         {pages.map((p) => (
           <button
             key={p.id}
@@ -76,7 +98,7 @@ export function Gallery() {
         ))}
       </div>
 
-      {pages.length === 0 && (
+      {pages.length === 0 && !showNewPaper && (
         <p className="empty">Här samlas dina målningar när du har börjat måla! 🖍️</p>
       )}
     </div>

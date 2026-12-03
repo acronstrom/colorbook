@@ -610,3 +610,16 @@ button {
   width: 26px;
   height: 26px;
 }
+
+/* ---------- "Rita fritt": new blank paper card ---------- */
+.new-paper .card-img {
+  display: grid;
+  place-items: center;
+  border: 4px dashed #80deea;
+}
+.new-paper-plus {
+  font-size: 96px;
+  font-weight: 800;
+  line-height: 1;
+  color: #26c6da;
+}

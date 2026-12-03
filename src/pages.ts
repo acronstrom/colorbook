@@ -14,6 +14,7 @@ export interface Page {
 }
 
 export const CATEGORIES: Category[] = [
+  { id: 'fritt', title: 'Rita fritt', icon: '✏️', color: '#E0F7FA' },
   { id: 'djur', title: 'Djur', icon: '🐾', color: '#FCE4EC' },
   { id: 'godsaker', title: 'Godsaker', icon: '🍦', color: '#FFF3E0' },
   { id: 'natur', title: 'Hus & natur', icon: '🍄', color: '#E8F5E9' },
@@ -47,5 +48,14 @@ export const PAGES: Page[] = [
   page('taget', 'Tåget', 'fordon'),
 ]
 
-export const pageById = (id: string) => PAGES.find((p) => p.id === id) ?? PAGES[0]
+/** Free drawings on blank paper: any number of them, id `fritt-<timestamp>`. */
+const FREE_PREFIX = 'fritt-'
+export const isFreePage = (id: string) => id.startsWith(FREE_PREFIX)
+export const newFreePageId = () => `${FREE_PREFIX}${Date.now()}`
+const freePage = (id: string): Page => ({ id, title: 'Fritt papper', category: 'fritt', url: `${base}pages/blankt.svg` })
+
+export const isKnownPage = (id: string | null): id is string =>
+  !!id && (isFreePage(id) || PAGES.some((p) => p.id === id))
+export const pageById = (id: string) =>
+  isFreePage(id) ? freePage(id) : (PAGES.find((p) => p.id === id) ?? PAGES[0])
 export const categoryById = (id: string) => CATEGORIES.find((c) => c.id === id)
