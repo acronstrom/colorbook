@@ -7,6 +7,8 @@ export interface GuideStep {
   say: string
   /** SVG path data added in this step. */
   paths: string[]
+  /** Construction shapes (drawn dashed and faint, left out of the finished picture). */
+  help?: string[]
 }
 
 export interface Guide {
@@ -243,36 +245,63 @@ export const GUIDES: Guide[] = [
     title: 'Häst',
     emoji: '🐴',
     steps: [
-      { say: 'Rita en stor oval – det blir kroppen.', paths: [ellipse(600, 560, 210, 120)] },
       {
-        say: 'Rita en bred hals snett uppåt.',
-        paths: ['M410 505 C380 425 350 345 330 282', 'M520 452 C500 392 470 322 450 262'],
+        say: 'Rita hjälpcirklar: två stora för bröstet och bakdelen, två små för kinden och mulen.',
+        paths: [],
+        help: [circle(410, 520, 95), circle(705, 515, 100), circle(268, 352, 56), circle(200, 416, 38)],
       },
       {
-        say: 'Rita huvudet med en lång mule.',
+        say: 'Rita ryggen, magen och bröstet runt de stora cirklarna.',
         paths: [
-          'M450 262 C450 200 410 170 360 175 C320 180 300 200 290 230 C270 262 222 282 206 320 C196 355 226 380 266 372 C296 366 316 330 330 282',
+          'M468 432 C520 452 600 458 650 446 C690 436 720 420 760 428 C790 434 806 460 806 498',
+          'M398 612 C470 640 600 645 680 612',
+          'M336 470 C318 520 330 580 362 614',
         ],
       },
       {
-        say: 'Rita ett öra, ett öga och en näsborre.',
-        paths: ['M398 182 L414 115 L444 196', dot(360, 236), circle(230, 340, 10)],
-      },
-      {
-        say: 'Rita fyra långa ben.',
+        say: 'Rita den böjda halsen upp mot huvudet.',
         paths: [
-          'M440 642 L440 860 L478 860 L478 662',
-          'M522 672 L522 860 L560 860 L560 678',
-          'M660 676 L660 860 L698 860 L698 672',
-          'M740 650 L740 860 L778 860 L778 626',
+          'M468 432 C452 350 410 278 352 238',
+          'M336 470 C326 420 312 380 300 352',
         ],
       },
       {
-        say: 'Rita en lockig man och en svans. Gnägg!',
+        say: 'Rita huvudet: en svängd panna ner mot mulen, mjuka läppar och en rund kind.',
         paths: [
-          'M444 196 Q490 216 464 250 Q510 270 484 305 Q530 325 504 360 Q546 380 520 432',
-          'M806 520 C885 535 910 645 868 732',
-          'M808 556 C864 578 874 658 844 720',
+          'M352 238 C336 222 312 220 298 234 C258 250 220 331 196 358 C180 376 168 398 168 418 C168 430 172 436 179 439 C175 447 182 456 196 456 C212 456 226 451 234 444 C256 438 278 422 296 404 C316 386 314 366 300 352',
+        ],
+      },
+      {
+        say: 'Rita öron, ett öga, en näsborre, munnen och hakan.',
+        paths: [
+          'M300 238 L310 176 L334 228',
+          'M322 232 L340 172 L356 236',
+          'M266 298 Q281 287 296 298 Q281 307 266 298 Z',
+          'M216 384 C200 378 188 390 192 402 C196 412 208 410 210 401',
+          'M179 439 Q195 443 212 440',
+          'M234 444 C230 435 222 432 214 436',
+        ],
+      },
+      {
+        say: 'Rita frambenen – med knä, kota och hov.',
+        paths: [
+          'M362 614 C368 660 372 700 370 732 C368 744 372 752 374 760 L374 822 C374 836 370 848 362 860 L352 878 L398 878 L400 860 C402 850 408 840 408 828 L404 760 C404 748 406 740 406 730 C408 690 410 650 412 628',
+          'M440 640 C442 680 442 710 440 736 C438 746 442 754 444 762 L444 822 C444 836 440 848 434 860 L424 878 L468 878 L470 860 C472 850 478 840 478 828 L474 762 C474 750 476 740 476 730 C476 700 474 668 472 640',
+        ],
+      },
+      {
+        say: 'Rita bakbenen – hasen pekar bakåt.',
+        paths: [
+          'M806 498 C812 560 804 610 790 650 C782 676 792 700 806 716 C800 730 796 744 796 760 L796 822 C796 836 800 846 804 856 L812 878 L766 878 L770 860 C762 848 760 836 760 822 L760 752 C760 730 752 708 740 688 C720 655 700 632 680 612',
+          'M712 690 C724 712 728 738 728 762 L728 822 C728 836 724 848 718 860 L710 878 L752 878',
+        ],
+      },
+      {
+        say: 'Rita manen, luggen och en lång svans. Gnägg!',
+        paths: [
+          'M340 230 Q372 228 372 254 Q404 258 398 288 Q432 296 424 326 Q458 336 448 366 Q480 378 470 410 Q496 420 486 446',
+          'M302 236 Q284 254 296 272',
+          'M796 440 C852 456 884 530 876 612 C870 672 860 722 874 784 C830 746 818 684 822 622 C826 562 824 512 806 478',
         ],
       },
     ],
