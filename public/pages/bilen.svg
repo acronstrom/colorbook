@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="1000" viewBox="0 0 1000 1000" fill="none" stroke="#1d1d1d" stroke-width="9" stroke-linecap="round" stroke-linejoin="round">
+  <clipPath id="frame"><path d="M90 30 H910 A60 60 0 0 1 970 90 V910 A60 60 0 0 1 910 970 H90 A60 60 0 0 1 30 910 V90 A60 60 0 0 1 90 30 Z"/></clipPath>
+  <circle cx="150" cy="150" r="60"/>
+  <path d="M150 78 V52 M150 222 V248 M78 150 H52 M222 150 H248 M99 99 L80 80 M201 99 L220 80 M99 201 L80 220 M201 201 L220 220"/>
+  <path d="M770 220 C730 220 730 160 780 160 C790 115 870 115 880 155 C930 145 950 220 900 220 Z"/>
+  <path d="M30 800 V610 L200 430 L340 570 L520 400 L700 590 L820 470 L970 600 V800" fill="#fff"/>
+  <path d="M30 800 H970"/>
+  <path d="M70 885 H160 M240 885 H330 M410 885 H500 M580 885 H670 M750 885 H840"/>
+  <path d="M180 722 L180 622 Q185 592 222 586 L332 572 L402 472 Q417 452 447 452 L640 452 Q670 452 690 477 L760 572 L800 582 Q830 592 830 627 L830 722 Z" fill="#fff"/>
+  <path d="M422 562 L456 487 L535 487 L535 562 Z" fill="#fff"/>
+  <path d="M560 562 L560 487 L634 487 Q650 487 660 502 L700 562 Z" fill="#fff"/>
+  <path d="M547 578 V706 M568 604 H594"/>
+  <ellipse cx="812" cy="630" rx="12" ry="18"/>
+  <rect x="182" y="612" width="22" height="34" rx="6"/>
+  <circle cx="300" cy="732" r="64" fill="#fff"/>
+  <circle cx="300" cy="732" r="26"/>
+  <circle cx="700" cy="732" r="64" fill="#fff"/>
+  <circle cx="700" cy="732" r="26"/>
+  <path d="M90 30 H910 A60 60 0 0 1 970 90 V910 A60 60 0 0 1 910 970 H90 A60 60 0 0 1 30 910 V90 A60 60 0 0 1 90 30 Z"/>
+</svg>

@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="1000" viewBox="0 0 1000 1000" fill="none" stroke="#1d1d1d" stroke-width="9" stroke-linecap="round" stroke-linejoin="round">
+  <clipPath id="frame"><path d="M90 30 H910 A60 60 0 0 1 970 90 V910 A60 60 0 0 1 910 970 H90 A60 60 0 0 1 30 910 V90 A60 60 0 0 1 90 30 Z"/></clipPath>
+  <circle cx="150" cy="150" r="60"/>
+  <path d="M150 78 V52 M150 222 V248 M78 150 H52 M222 150 H248 M99 99 L80 80 M201 99 L220 80 M99 201 L80 220 M201 201 L220 220"/>
+  <path d="M30 830 H970 M30 862 H970"/>
+  <path d="M70 830 V862 M140 830 V862 M210 830 V862 M280 830 V862 M350 830 V862 M420 830 V862 M490 830 V862 M560 830 V862 M630 830 V862 M700 830 V862 M770 830 V862 M840 830 V862 M910 830 V862"/>
+  <circle cx="338" cy="400" r="28" fill="#fff"/>
+  <circle cx="382" cy="340" r="36" fill="#fff"/>
+  <circle cx="446" cy="272" r="46" fill="#fff"/>
+  <circle cx="540" cy="220" r="40" fill="#fff"/>
+  <path d="M318 565 L296 462 L384 462 L362 565 Z" fill="#fff"/>
+  <circle cx="460" cy="565" r="38" fill="#fff"/>
+  <rect x="258" y="562" width="330" height="192" rx="18" fill="#fff"/>
+  <path d="M300 562 V754 M420 562 V754"/>
+  <rect x="572" y="422" width="200" height="332" rx="10" fill="#fff"/>
+  <rect x="550" y="398" width="244" height="42" rx="12" fill="#fff"/>
+  <rect x="608" y="474" width="128" height="104" rx="14" fill="#fff"/>
+  <path d="M258 720 L205 800 L258 800 Z" fill="#fff"/>
+  <circle cx="272" cy="600" r="14" fill="#fff"/>
+  <circle cx="335" cy="771" r="50" fill="#fff"/>
+  <circle cx="335" cy="771" r="19"/>
+  <circle cx="478" cy="771" r="50" fill="#fff"/>
+  <circle cx="478" cy="771" r="19"/>
+  <circle cx="668" cy="755" r="66" fill="#fff"/>
+  <circle cx="668" cy="755" r="25"/>
+  <path d="M335 769 H668"/>
+  <path d="M770 220 C730 220 730 160 780 160 C790 115 870 115 880 155 C930 145 950 220 900 220 Z"/>
+  <path d="M90 30 H910 A60 60 0 0 1 970 90 V910 A60 60 0 0 1 910 970 H90 A60 60 0 0 1 30 910 V90 A60 60 0 0 1 90 30 Z"/>
+</svg>
