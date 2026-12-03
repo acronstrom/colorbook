@@ -1,18 +1,33 @@
+import type { ReactNode } from 'react'
 import type { PaintEngine } from '../engine/PaintEngine'
 import { STICKER_EMOJIS, STICKER_SIZE } from '../engine/stickers'
 import type { Tool } from '../engine/types'
 import { pageById } from '../pages'
 import { BRUSH_SIZES, useBoard } from '../store'
 import { ColorPalette } from './ColorPalette'
-import { FitIcon, HomeIcon, RedoIcon, SaveIcon, TrashIcon, UndoIcon } from './icons'
+import {
+  BrushIcon,
+  CrayonIcon,
+  EraserIcon,
+  FillIcon,
+  FitIcon,
+  HomeIcon,
+  InsideLinesIcon,
+  RedoIcon,
+  RemoveStickerIcon,
+  SaveIcon,
+  StickerIcon,
+  TrashIcon,
+  UndoIcon,
+} from './icons'
 import { visiblePageCenter } from './viewport'
 
-const TOOLS: { id: Tool; icon: string; label: string }[] = [
-  { id: 'pen', icon: '🖌️', label: 'Pensel' },
-  { id: 'crayon', icon: '🖍️', label: 'Krita' },
-  { id: 'fill', icon: '🪣', label: 'Fyll' },
-  { id: 'eraser', icon: '🧽', label: 'Sudd' },
-  { id: 'sticker', icon: '🌟', label: 'Klistermärken' },
+const TOOLS: { id: Tool; label: string; icon: (color: string) => ReactNode }[] = [
+  { id: 'pen', label: 'Pensel', icon: (c) => <BrushIcon color={c} /> },
+  { id: 'crayon', label: 'Krita', icon: (c) => <CrayonIcon color={c} /> },
+  { id: 'fill', label: 'Fyll', icon: (c) => <FillIcon color={c} /> },
+  { id: 'eraser', label: 'Sudd', icon: () => <EraserIcon /> },
+  { id: 'sticker', label: 'Klistermärken', icon: () => <StickerIcon /> },
 ]
 
 /** Drop a sticker in the middle of what's on screen, ~100 px big whatever the zoom. */
@@ -102,29 +117,31 @@ export function BottomBar({ engine }: { engine: PaintEngine }) {
         {TOOLS.map((t) => (
           <button
             key={t.id}
-            className={`icon tool ${tool === t.id ? 'active' : ''}`}
+            className={`top-btn tool-btn c-${t.id} ${tool === t.id ? 'selected' : ''}`}
             onClick={() => setTool(t.id)}
             aria-label={t.label}
+            aria-pressed={tool === t.id}
           >
-            {t.icon}
+            {t.icon(color)}
           </button>
         ))}
         {!stickerMode && (
           <button
-            className={`icon tool ${insideLines ? 'active' : ''}`}
+            className={`top-btn tool-btn c-inside ${insideLines ? 'selected' : 'off'}`}
             onClick={toggleInsideLines}
             aria-label="Håll dig innanför linjerna"
+            aria-pressed={insideLines}
             title="Innanför linjerna"
           >
-            🎯
+            <InsideLinesIcon color={color} />
           </button>
         )}
       </div>
 
       {stickerMode ? (
-        <>
+        <div className="palette-row">
           <button
-            className="icon"
+            className="top-btn c-remove"
             disabled={!selectedSticker}
             onClick={() => {
               if (!selectedSticker) return
@@ -133,7 +150,7 @@ export function BottomBar({ engine }: { engine: PaintEngine }) {
             }}
             aria-label="Ta bort klistermärke"
           >
-            ❌
+            <RemoveStickerIcon />
           </button>
           <div className="palette stickers">
             {STICKER_EMOJIS.map((emoji) => (
@@ -147,7 +164,7 @@ export function BottomBar({ engine }: { engine: PaintEngine }) {
               </button>
             ))}
           </div>
-        </>
+        </div>
       ) : (
         <>
           <div className="group sizes">

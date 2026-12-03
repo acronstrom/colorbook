@@ -497,3 +497,74 @@ button {
   padding: 0;
   cursor: pointer;
 }
+
+/* ---------- bottom-bar tool buttons ---------- */
+
+.c-pen { --face: #fff3e0; --edge: #f1d3a8; }
+.c-crayon { --face: #fce4ec; --edge: #f1bccd; }
+.c-fill { --face: #e3f2fd; --edge: #b6d9f5; }
+.c-eraser { --face: #f3e5f5; --edge: #dcbde3; }
+.c-sticker { --face: #fff8d6; --edge: #f0dc93; }
+.c-inside { --face: #e8f5e9; --edge: #b9dfbb; }
+.c-remove { --face: #ffebee; --edge: #f5c2c7; }
+
+.tool-btn svg {
+  width: 40px;
+  height: 40px;
+}
+/* Selected tool: lifted, with a ring, and the icon a bit bigger. */
+.tool-btn.selected {
+  transform: translateY(-5px);
+  box-shadow:
+    0 0 0 3px var(--accent),
+    0 9px 0 var(--edge),
+    0 12px 14px rgba(122, 92, 62, 0.2);
+}
+.tool-btn.selected svg {
+  transform: scale(1.12) rotate(-6deg);
+}
+.tool-btn.selected:active {
+  transform: translateY(-2px) scale(0.96);
+}
+/* "Inside the lines" switched off: faded, so on/off is obvious. */
+.tool-btn.off svg {
+  opacity: 0.45;
+  filter: grayscale(0.6);
+}
+
+/* ---------- colour / sticker row ---------- */
+
+.palette-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex: 1;
+  min-width: 0;
+}
+
+/* Portrait (and narrow screens): colours get their own row above the tools,
+   wrapping so every colour is visible without sideways scrolling. */
+@media (orientation: portrait), (max-width: 900px) {
+  .bar.bottom {
+    justify-content: center;
+    row-gap: 10px;
+  }
+  .palette-row {
+    order: -1;
+    flex: 1 0 100%;
+    align-items: flex-start;
+  }
+  .palette {
+    flex-wrap: wrap;
+    justify-content: center;
+    overflow: visible;
+    margin: -4px 0;
+    padding: 6px;
+    gap: 8px;
+  }
+}
+/* iPad mini portrait (744 px): slightly smaller swatches so the palette fits in two rows. */
+@media (orientation: portrait) and (max-width: 800px) {
+  .palette { gap: 6px; }
+  .palette .swatch { width: 40px; height: 40px; }
+}

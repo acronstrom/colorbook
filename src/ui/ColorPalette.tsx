@@ -13,7 +13,7 @@ export function ColorPalette() {
   const showCustom = customColor !== null && !palette.colors.includes(customColor)
 
   return (
-    <>
+    <div className="palette-row">
       <div className="palette-switch-wrap">
         <button
           className={`palette-switch ${open ? 'active' : ''}`}
@@ -79,6 +79,6 @@ export function ColorPalette() {
           />
         </label>
       </div>
-    </>
+    </div>
   )
 }
