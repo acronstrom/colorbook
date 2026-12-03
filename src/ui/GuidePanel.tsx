@@ -12,6 +12,9 @@ export function GuideDrawing({ guide, step = -1 }: { guide: Guide; step?: number
   const last = step < 0 ? guide.steps.length - 1 : step
   const before = guide.steps.slice(0, step < 0 ? last + 1 : last).flatMap((s) => s.paths)
   const now = step < 0 ? [] : guide.steps[last].paths
+  // Construction shapes: only while following the steps, never on the finished picture.
+  const helpBefore = step < 0 ? [] : guide.steps.slice(0, last).flatMap((s) => s.help ?? [])
+  const helpNow = step < 0 ? [] : (guide.steps[last].help ?? [])
   return (
     <svg
       viewBox={`0 0 ${GUIDE_BOX} ${GUIDE_BOX}`}
@@ -20,6 +23,12 @@ export function GuideDrawing({ guide, step = -1 }: { guide: Guide; step?: number
       strokeLinejoin="round"
       aria-hidden="true"
     >
+      {helpBefore.map((d, i) => (
+        <path key={`h${i}`} d={d} stroke="#90a4ae" strokeWidth={8} strokeDasharray="24 20" />
+      ))}
+      {helpNow.map((d, i) => (
+        <path key={`hn${last}-${i}`} d={d} stroke={NEW} strokeWidth={10} strokeDasharray="24 20" opacity={0.8} />
+      ))}
       {before.map((d, i) => (
         <path key={i} d={d} stroke={INK} strokeWidth={step < 0 ? 16 : 13} opacity={step < 0 ? 1 : 0.4} />
       ))}

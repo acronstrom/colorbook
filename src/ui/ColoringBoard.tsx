@@ -172,6 +172,18 @@ export function ColoringBoard({ engine }: { engine: PaintEngine }) {
             {ghost && activeGuide && (
               <Group scaleX={PAGE_SIZE / GUIDE_BOX} scaleY={PAGE_SIZE / GUIDE_BOX}>
                 {ghost.steps.slice(0, activeGuide.step + 1).map((st, i) =>
+                  (st.help ?? []).map((d, j) => (
+                    <Path
+                      key={`h${i}-${j}`}
+                      data={d}
+                      stroke={i === activeGuide.step ? '#ff8a65' : '#90a4ae'}
+                      opacity={0.4}
+                      strokeWidth={5}
+                      dash={[14, 14]}
+                    />
+                  )),
+                )}
+                {ghost.steps.slice(0, activeGuide.step + 1).map((st, i) =>
                   st.paths.map((d, j) => (
                     <Path
                       key={`${i}-${j}`}
