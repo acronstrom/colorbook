@@ -1,5 +1,5 @@
 import { create } from 'zustand'
-import type { Tool } from './engine/types'
+import type { MagicBrush, Tool } from './engine/types'
 import { PAGES, isKnownPage, newFreePageId, type Page } from './pages'
 import { PALETTES, paletteById } from './palettes'
 
@@ -82,6 +82,13 @@ interface BoardState {
   setCustomColor: (color: string) => void
   setSizeIndex: (i: number) => void
   toggleInsideLines: () => void
+  /** Which fun brush the magic tool uses. */
+  magicBrush: MagicBrush
+  /** Pick a fun brush (also selects the magic tool). */
+  setMagicBrush: (b: MagicBrush) => void
+  /** Draw everything mirrored around the page's vertical centre too. */
+  mirror: boolean
+  toggleMirror: () => void
   /** Open a page in the painter. */
   openPage: (id: string) => void
   /** Drawing guide shown over a blank paper (null = none). */
@@ -159,6 +166,10 @@ export const useBoard = create<BoardState>()((set) => ({
     }),
   setSizeIndex: (sizeIndex) => set({ sizeIndex }),
   toggleInsideLines: () => set((s) => ({ insideLines: !s.insideLines })),
+  magicBrush: 'rainbow',
+  setMagicBrush: (magicBrush) => set({ magicBrush, tool: 'magic', selectedSticker: null }),
+  mirror: false,
+  toggleMirror: () => set((s) => ({ mirror: !s.mirror })),
   openPage: (pageId) => {
     localStorage.setItem(LAST_PAGE_KEY, pageId)
     set({ pageId, view: 'paint', selectedSticker: null, guide: null })

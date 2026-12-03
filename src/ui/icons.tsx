@@ -223,3 +223,35 @@ export function ChevronIcon({ up = false }: { up?: boolean }) {
     </Icon>
   )
 }
+
+/** Magic brushes: a wand with a rainbow trail and a star. */
+export function MagicIcon() {
+  return (
+    <Icon>
+      <path d="M8 30 C14 22 20 20 26 22" stroke="#EF5350" strokeWidth={4} />
+      <path d="M9 35 C15 27 21 25 27 27" stroke="#FFCA28" strokeWidth={4} />
+      <path d="M10 40 C16 32 22 30 28 32" stroke="#42A5F5" strokeWidth={4} />
+      <g transform="rotate(45 32 22)">
+        <rect x="29" y="14" width="6" height="26" rx="3" fill="#7E57C2" />
+      </g>
+      <path
+        d="M37 4 L39.6 10 L46 10.6 L41.2 14.8 L42.6 21 L37 17.8 L31.4 21 L32.8 14.8 L28 10.6 L34.4 10 Z"
+        fill="#FFD54F"
+        strokeWidth={2.2}
+      />
+    </Icon>
+  )
+}
+
+/** Mirror drawing: a butterfly, the same on both sides. */
+export function MirrorIcon({ color }: { color: string }) {
+  return (
+    <Icon>
+      <path d="M24 6 V42" strokeWidth={2} strokeDasharray="3 4" />
+      <path d="M22 22 C14 8 4 10 6 20 C7 26 14 27 22 25 Z" fill={color} />
+      <path d="M26 22 C34 8 44 10 42 20 C41 26 34 27 26 25 Z" fill={color} />
+      <path d="M22 27 C14 28 9 35 13 40 C17 43 21 36 22 31 Z" fill={color} />
+      <path d="M26 27 C34 28 39 35 35 40 C31 43 27 36 26 31 Z" fill={color} />
+    </Icon>
+  )
+}
