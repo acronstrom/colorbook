@@ -18,6 +18,7 @@ export const CATEGORIES: Category[] = [
   { id: 'godsaker', title: 'Godsaker', icon: '🍦', color: '#FFF3E0' },
   { id: 'natur', title: 'Hus & natur', icon: '🍄', color: '#E8F5E9' },
   { id: 'rymden', title: 'Rymden', icon: '🚀', color: '#E3F2FD' },
+  { id: 'fordon', title: 'Fordon', icon: '🚗', color: '#FFFDE7' },
 ]
 
 const base = import.meta.env.BASE_URL
@@ -31,9 +32,19 @@ const page = (id: string, title: string, category: string): Page => ({
 export const PAGES: Page[] = [
   page('katt-kakao', 'Katt med kakao', 'djur'),
   page('snigel', 'Snigeln', 'djur'),
+  page('kanin', 'Kaninen', 'djur'),
+  page('fisk', 'Fisken', 'djur'),
+  page('uggla', 'Ugglan', 'djur'),
   page('glass', 'Glassen', 'godsaker'),
+  page('cupcake', 'Cupcaken', 'godsaker'),
+  page('munk', 'Munken', 'godsaker'),
   page('svamphus', 'Svamphuset', 'natur'),
+  page('regnbage', 'Regnbågen', 'natur'),
+  page('huset', 'Huset', 'natur'),
   page('raket', 'Raketen', 'rymden'),
+  page('ufo', 'Ufot', 'rymden'),
+  page('bilen', 'Bilen', 'fordon'),
+  page('taget', 'Tåget', 'fordon'),
 ]
 
 export const pageById = (id: string) => PAGES.find((p) => p.id === id) ?? PAGES[0]

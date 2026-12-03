@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="1000" viewBox="0 0 1000 1000" fill="none" stroke="#1d1d1d" stroke-width="9" stroke-linecap="round" stroke-linejoin="round">
+  <clipPath id="frame"><path d="M90 30 H910 A60 60 0 0 1 970 90 V910 A60 60 0 0 1 910 970 H90 A60 60 0 0 1 30 910 V90 A60 60 0 0 1 90 30 Z"/></clipPath>
+  <g clip-path="url(#frame)">
+  <path d="M20 200 Q100 170 180 200 T340 200 T500 200 T660 200 T820 200 T980 200"/>
+  <path d="M20 870 Q260 820 500 865 T980 850"/>
+  </g>
+  <path d="M150 868 C120 790 180 745 150 670 C130 610 170 570 160 525 C188 565 198 610 182 668 C212 745 152 795 182 862 Z" fill="#fff"/>
+  <path d="M860 858 C885 800 835 760 860 700 C880 650 850 620 860 590 C835 620 830 655 842 700 C820 760 870 800 838 858 Z" fill="#fff"/>
+  <path d="M690 500 L825 395 Q792 500 825 605 Z" fill="#fff"/>
+  <path d="M440 408 C470 330 540 318 592 398 Z" fill="#fff"/>
+  <path d="M470 600 C500 660 560 660 580 598 Z" fill="#fff"/>
+  <clipPath id="fish"><path d="M290 500 C370 355 630 355 705 500 C630 645 370 645 290 500 Z"/></clipPath>
+  <path d="M290 500 C370 355 630 355 705 500 C630 645 370 645 290 500 Z" fill="#fff"/>
+  <path clip-path="url(#fish)" d="M500 360 Q535 500 500 640 M590 375 Q622 500 590 625"/>
+  <path d="M290 500 C370 355 630 355 705 500 C630 645 370 645 290 500 Z"/>
+  <circle cx="375" cy="478" r="28" fill="#fff"/>
+  <circle cx="382" cy="480" r="13" fill="#1d1d1d" stroke="none"/>
+  <circle cx="386.6" cy="475.4" r="4.2" fill="#fff" stroke="none"/>
+  <path d="M322 530 Q342 548 364 532"/>
+  <circle cx="250" cy="430" r="16"/>
+  <circle cx="228" cy="372" r="11"/>
+  <circle cx="258" cy="312" r="22"/>
+  <circle cx="700" cy="300" r="14"/>
+  <circle cx="730" cy="255" r="20"/>
+  <circle cx="690" cy="340" r="9"/>
+  <path  d="M690.0 838.0 L701.1 864.7 L729.9 867.0 L708.0 885.8 L714.7 914.0 L690.0 898.9 L665.3 914.0 L672.0 885.8 L650.1 867.0 L678.9 864.7 Z"/>
+  <path d="M400 900 C400 860 470 860 470 900 Z"/>
+  <path d="M412 898 L425 868 M435 898 V862 M458 898 L445 868"/>
+  <path d="M90 30 H910 A60 60 0 0 1 970 90 V910 A60 60 0 0 1 910 970 H90 A60 60 0 0 1 30 910 V90 A60 60 0 0 1 90 30 Z"/>
+</svg>

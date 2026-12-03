@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="1000" viewBox="0 0 1000 1000" fill="none" stroke="#1d1d1d" stroke-width="9" stroke-linecap="round" stroke-linejoin="round">
+  <clipPath id="frame"><path d="M90 30 H910 A60 60 0 0 1 970 90 V910 A60 60 0 0 1 910 970 H90 A60 60 0 0 1 30 910 V90 A60 60 0 0 1 90 30 Z"/></clipPath>
+  <circle cx="850" cy="160" r="55"/>
+  <path d="M850 85 V62 M850 235 V258 M775 160 H752 M925 160 H948 M797 107 L780 90 M903 107 L920 90 M797 213 L780 230 M903 213 L920 230"/>
+  <path d="M140 200 q20 -22 40 0 q20 -22 40 0 M300 140 q16 -18 32 0 q16 -18 32 0"/>
+  <path d="M30 865 Q500 820 970 865"/>
+  <path d="M120 760 A380 380 0 0 1 880 760"/>
+  <path d="M180 760 A320 320 0 0 1 820 760"/>
+  <path d="M240 760 A260 260 0 0 1 760 760"/>
+  <path d="M300 760 A200 200 0 0 1 700 760"/>
+  <path d="M360 760 A140 140 0 0 1 640 760"/>
+  <path d="M80 810 C40 810 40 745 95 740 C95 680 168 660 200 702 C222 650 312 650 322 712 C378 700 405 770 360 810 Z" fill="#fff"/>
+  <path d="M80 810 C40 810 40 745 95 740 C95 680 168 660 200 702 C222 650 312 650 322 712 C378 700 405 770 360 810 Z" transform="translate(1000 0) scale(-1 1)" fill="#fff"/>
+  <g>
+    <circle cx="150.0" cy="887.0" r="20" fill="#fff"/>
+    <circle cx="176.6" cy="906.3" r="20" fill="#fff"/>
+    <circle cx="166.5" cy="937.7" r="20" fill="#fff"/>
+    <circle cx="133.5" cy="937.7" r="20" fill="#fff"/>
+    <circle cx="123.4" cy="906.3" r="20" fill="#fff"/>
+    <circle cx="150" cy="915" r="16" fill="#fff"/>
+  </g>
+  <g>
+    <circle cx="850.0" cy="887.0" r="20" fill="#fff"/>
+    <circle cx="876.6" cy="906.3" r="20" fill="#fff"/>
+    <circle cx="866.5" cy="937.7" r="20" fill="#fff"/>
+    <circle cx="833.5" cy="937.7" r="20" fill="#fff"/>
+    <circle cx="823.4" cy="906.3" r="20" fill="#fff"/>
+    <circle cx="850" cy="915" r="16" fill="#fff"/>
+  </g>
+  <g>
+    <circle cx="500.0" cy="892.0" r="20" fill="#fff"/>
+    <circle cx="526.6" cy="911.3" r="20" fill="#fff"/>
+    <circle cx="516.5" cy="942.7" r="20" fill="#fff"/>
+    <circle cx="483.5" cy="942.7" r="20" fill="#fff"/>
+    <circle cx="473.4" cy="911.3" r="20" fill="#fff"/>
+    <circle cx="500" cy="920" r="16" fill="#fff"/>
+  </g>
+  <path d="M90 30 H910 A60 60 0 0 1 970 90 V910 A60 60 0 0 1 910 970 H90 A60 60 0 0 1 30 910 V90 A60 60 0 0 1 90 30 Z"/>
+</svg>
