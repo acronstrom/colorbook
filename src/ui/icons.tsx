@@ -122,3 +122,95 @@ export function SaveIcon() {
     </Icon>
   )
 }
+
+// ---------- bottom-bar tools (tinted with the current colour where it helps) ----------
+
+export function BrushIcon({ color }: { color: string }) {
+  return (
+    <Icon>
+      <g transform="rotate(45 24 24)">
+        <rect x="20.5" y="3" width="7" height="22" rx="3.5" fill="#E9A66B" />
+        <rect x="19.5" y="24" width="9" height="6" rx="1.5" fill="#B0BEC5" />
+        <path d="M19.5 30 H28.5 C29 37 26.5 42 24 45 C21.5 42 19 37 19.5 30 Z" fill={color} />
+      </g>
+    </Icon>
+  )
+}
+
+export function CrayonIcon({ color }: { color: string }) {
+  return (
+    <Icon>
+      <g transform="rotate(45 24 24)">
+        <path d="M18 14 L24 3 L30 14 Z" fill={color} />
+        <rect x="18" y="14" width="12" height="30" rx="2" fill={color} />
+        <rect x="18" y="20" width="12" height="16" fill="#fff" />
+        <path d="M20.5 24 H27.5 M20.5 28 H27.5 M20.5 32 H27.5" strokeWidth={2} />
+      </g>
+    </Icon>
+  )
+}
+
+export function FillIcon({ color }: { color: string }) {
+  return (
+    <Icon>
+      <path d="M33 26 C37 31 40 34 40 38 a4 4 0 0 1 -8 0 C32 34 34 31 33 26 Z" fill={color} />
+      <g transform="rotate(-25 20 24)">
+        <path d="M8 16 H32 L29 38 a3 3 0 0 1 -3 2.6 H14 a3 3 0 0 1 -3 -2.6 Z" fill="#90CAF9" />
+        <ellipse cx="20" cy="16" rx="12" ry="4" fill={color} />
+        <path d="M9 16 C9 6 31 6 31 16" strokeWidth={2.6} />
+      </g>
+    </Icon>
+  )
+}
+
+export function EraserIcon() {
+  return (
+    <Icon>
+      <g transform="rotate(-35 24 24)">
+        <rect x="8" y="16" width="32" height="16" rx="4" fill="#90CAF9" />
+        <path d="M24 16 H36 a4 4 0 0 1 4 4 V28 a4 4 0 0 1 -4 4 H24 Z" fill="#F48FB1" />
+      </g>
+      <circle cx="9" cy="40" r="1.8" fill={INK} stroke="none" />
+      <circle cx="15" cy="43" r="1.4" fill={INK} stroke="none" />
+      <circle cx="5" cy="35" r="1.2" fill={INK} stroke="none" />
+    </Icon>
+  )
+}
+
+const STAR = 'M24 5 L29.5 16.5 L42 18 L32.8 26.6 L35.2 39 L24 32.8 L12.8 39 L15.2 26.6 L6 18 L18.5 16.5 Z'
+
+export function StickerIcon() {
+  return (
+    <Icon>
+      <path d={STAR} fill="#FFD54F" />
+      <circle cx="19.5" cy="22" r="1.8" fill={INK} stroke="none" />
+      <circle cx="28.5" cy="22" r="1.8" fill={INK} stroke="none" />
+      <path d="M20.5 27 Q24 30 27.5 27" strokeWidth={2.4} />
+      <path d="M38 6 l1.2 2.8 2.8 1.2 -2.8 1.2 -1.2 2.8 -1.2 -2.8 -2.8 -1.2 2.8 -1.2 Z" fill="#F48FB1" strokeWidth={1.8} />
+    </Icon>
+  )
+}
+
+export function RemoveStickerIcon() {
+  return (
+    <Icon>
+      <path d={STAR} fill="#FFE082" transform="translate(-3 -2) scale(0.9)" />
+      <circle cx="35" cy="35" r="9" fill="#E57373" />
+      <path d="M31.5 31.5 L38.5 38.5 M38.5 31.5 L31.5 38.5" stroke="#fff" strokeWidth={2.8} />
+    </Icon>
+  )
+}
+
+/** "Stay inside the lines": a heart outline coloured only inside. */
+export function InsideLinesIcon({ color }: { color: string }) {
+  return (
+    <Icon>
+      <path
+        d="M24 41 C11 32 5 24 8 16 C10.5 9.5 19 8.5 24 15 C29 8.5 37.5 9.5 40 16 C43 24 37 32 24 41 Z"
+        fill={color}
+        strokeWidth={4.5}
+      />
+      <path d="M15 19 a5 5 0 0 1 4 -4" stroke="#fff" strokeWidth={3} />
+    </Icon>
+  )
+}
