@@ -1,5 +1,5 @@
 import { useRef } from 'react'
-import { CATEGORIES, PAGES, categoryById, isFreePage, newFreePageId, pageById } from '../pages'
+import { CATEGORIES, PAGES, categoryById, isFreePage, newFreePageId, pageById, type Page } from '../pages'
 import { useBoard } from '../store'
 
 const ALL_FILTERS = [
@@ -9,7 +9,17 @@ const ALL_FILTERS = [
 ]
 
 export function Gallery() {
-  const { galleryFilter, setGalleryFilter, thumbs, openPage, setSettingsOpen, importedPages } = useBoard()
+  const {
+    galleryFilter,
+    setGalleryFilter,
+    thumbs,
+    openPage,
+    setSettingsOpen,
+    importedPages,
+    books,
+    openBookId,
+    setOpenBook,
+  } = useBoard()
   // "Mina böcker" only once the parent has imported something.
   const FILTERS = ALL_FILTERS.filter((f) => f.id !== 'bocker' || importedPages.length > 0)
 
@@ -27,16 +37,23 @@ export function Gallery() {
     .sort()
     .reverse()
     .map(pageById)
-  const showNewPaper = galleryFilter === 'all' || galleryFilter === 'fritt'
-  const pages =
-    galleryFilter === 'all'
-      ? [...freePages, ...importedPages, ...PAGES]
+  const openBook = books.find((b) => b.id === openBookId) ?? null
+  const pagesOf = (bookId: string) => importedPages.filter((p) => p.bookId === bookId)
+  const inFolder = openBook !== null
+
+  const showNewPaper = !inFolder && (galleryFilter === 'all' || galleryFilter === 'fritt')
+  // Imported books show as folders in "Alla" and "Mina böcker".
+  const showBooks = !inFolder && (galleryFilter === 'all' || galleryFilter === 'bocker')
+  const pages: Page[] = inFolder
+    ? pagesOf(openBook.id)
+    : galleryFilter === 'all'
+      ? [...freePages, ...PAGES]
       : galleryFilter === 'mine'
         ? [...freePages, ...[...importedPages, ...PAGES].filter((p) => thumbs[p.id])]
         : galleryFilter === 'fritt'
           ? freePages
           : galleryFilter === 'bocker'
-            ? importedPages
+            ? []
             : PAGES.filter((p) => p.category === galleryFilter)
 
   return (
@@ -67,6 +84,15 @@ export function Gallery() {
         ))}
       </nav>
 
+      {openBook && (
+        <div className="folder-head">
+          <button className="folder-back" onClick={() => setOpenBook(null)} aria-label="Tillbaka">
+            ←
+          </button>
+          <h2>📚 {openBook.title}</h2>
+        </div>
+      )}
+
       <div className="grid">
         {showNewPaper && (
           <button
@@ -81,6 +107,34 @@ export function Gallery() {
             <span className="card-title">Nytt papper</span>
           </button>
         )}
+        {showBooks &&
+          books.map((b) => {
+            const bookPages = pagesOf(b.id)
+            const cover = bookPages[0]
+            const started = bookPages.some((p) => thumbs[p.id])
+            return (
+              <button
+                key={b.id}
+                className="card book-card"
+                style={{ background: categoryById('bocker')?.color }}
+                onClick={() => setOpenBook(b.id)}
+                aria-label={`Bok: ${b.title}`}
+              >
+                <div className="card-img">
+                  {cover && <img src={cover.thumbUrl} alt="" draggable={false} />}
+                  <span className="page-count">
+                    {bookPages.length} {bookPages.length === 1 ? 'sida' : 'sidor'}
+                  </span>
+                </div>
+                <span className="card-title">📚 {b.title}</span>
+                {started && (
+                  <span className="badge" aria-label="Påbörjad">
+                    ⭐
+                  </span>
+                )}
+              </button>
+            )
+          })}
         {pages.map((p) => (
           <button
             key={p.id}
@@ -92,7 +146,7 @@ export function Gallery() {
             <div className="card-img">
               <img src={thumbs[p.id] ?? p.thumbUrl ?? p.url} alt="" draggable={false} />
             </div>
-            <span className="card-title">{p.title}</span>
+            <span className="card-title">{inFolder ? `Sida ${p.pageNumber}` : p.title}</span>
             {thumbs[p.id] && (
               <span className="badge" aria-label="Påbörjad">
                 ⭐
@@ -102,7 +156,7 @@ export function Gallery() {
         ))}
       </div>
 
-      {pages.length === 0 && !showNewPaper && (
+      {pages.length === 0 && !showNewPaper && !(showBooks && books.length > 0) && (
         <p className="empty">Här samlas dina målningar när du har börjat måla! 🖍️</p>
       )}
     </div>

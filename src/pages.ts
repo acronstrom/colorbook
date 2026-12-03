@@ -13,6 +13,9 @@ export interface Page {
   url: string
   /** Small picture for the gallery card (imported pages); defaults to `url`. */
   thumbUrl?: string
+  /** Imported pages: which book, and the page number within it (1-based). */
+  bookId?: string
+  pageNumber?: number
 }
 
 export const CATEGORIES: Category[] = [
