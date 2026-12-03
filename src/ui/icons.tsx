@@ -214,3 +214,12 @@ export function InsideLinesIcon({ color }: { color: string }) {
     </Icon>
   )
 }
+
+/** Chevron for hiding / showing the tool bar. */
+export function ChevronIcon({ up = false }: { up?: boolean }) {
+  return (
+    <Icon>
+      <path d={up ? 'M12 30 L24 18 L36 30' : 'M12 18 L24 30 L36 18'} strokeWidth={5} />
+    </Icon>
+  )
+}

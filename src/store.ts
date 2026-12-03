@@ -65,6 +65,9 @@ interface BoardState {
   viewResetTick: number
   /** Object URLs of saved-painting thumbnails, by page id. */
   thumbs: Record<string, string>
+  /** Bottom tool bar collapsed to a small button, for more drawing room. */
+  toolbarHidden: boolean
+  setToolbarHidden: (hidden: boolean) => void
   setTool: (tool: Tool) => void
   selectSticker: (id: string | null) => void
   setColor: (color: string) => void
@@ -104,6 +107,8 @@ export const useBoard = create<BoardState>()((set) => ({
   canRedo: false,
   viewResetTick: 0,
   thumbs: {},
+  toolbarHidden: false,
+  setToolbarHidden: (toolbarHidden) => set({ toolbarHidden }),
   setTool: (tool) => set((s) => ({ tool, selectedSticker: tool === 'sticker' ? s.selectedSticker : null })),
   selectSticker: (selectedSticker) => set({ selectedSticker }),
   setColor: (color) =>
