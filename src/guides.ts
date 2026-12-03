@@ -238,6 +238,181 @@ export const GUIDES: Guide[] = [
       },
     ],
   },
+  {
+    id: 'hast',
+    title: 'Häst',
+    emoji: '🐴',
+    steps: [
+      { say: 'Rita en stor oval – det blir kroppen.', paths: [ellipse(600, 560, 210, 120)] },
+      {
+        say: 'Rita en bred hals snett uppåt.',
+        paths: ['M410 505 C380 425 350 345 330 282', 'M520 452 C500 392 470 322 450 262'],
+      },
+      {
+        say: 'Rita huvudet med en lång mule.',
+        paths: [
+          'M450 262 C450 200 410 170 360 175 C320 180 300 200 290 230 C270 262 222 282 206 320 C196 355 226 380 266 372 C296 366 316 330 330 282',
+        ],
+      },
+      {
+        say: 'Rita ett öra, ett öga och en näsborre.',
+        paths: ['M398 182 L414 115 L444 196', dot(360, 236), circle(230, 340, 10)],
+      },
+      {
+        say: 'Rita fyra långa ben.',
+        paths: [
+          'M440 642 L440 860 L478 860 L478 662',
+          'M522 672 L522 860 L560 860 L560 678',
+          'M660 676 L660 860 L698 860 L698 672',
+          'M740 650 L740 860 L778 860 L778 626',
+        ],
+      },
+      {
+        say: 'Rita en lockig man och en svans. Gnägg!',
+        paths: [
+          'M444 196 Q490 216 464 250 Q510 270 484 305 Q530 325 504 360 Q546 380 520 432',
+          'M806 520 C885 535 910 645 868 732',
+          'M808 556 C864 578 874 658 844 720',
+        ],
+      },
+    ],
+  },
+  {
+    id: 'elefant',
+    title: 'Elefant',
+    emoji: '🐘',
+    steps: [
+      { say: 'Rita en stor oval – det blir kroppen.', paths: [ellipse(625, 545, 225, 155)] },
+      { say: 'Rita ett runt huvud framtill.', paths: [circle(305, 410, 125)] },
+      {
+        say: 'Rita ett stort öra.',
+        paths: ['M370 300 C462 282 510 360 494 448 C482 516 428 546 380 526'],
+      },
+      {
+        say: 'Rita en lång snabel och ett öga.',
+        paths: ['M212 475 C182 555 182 635 222 685 C238 707 270 697 264 675 C234 635 238 575 274 530', dot(265, 392)],
+      },
+      {
+        say: 'Rita fyra tjocka ben.',
+        paths: [
+          'M420 670 L420 860 L482 860 L482 692',
+          'M522 700 L522 860 L584 860 L584 704',
+          'M678 698 L678 860 L740 860 L740 682',
+          'M772 662 L772 860 L834 860 L834 618',
+        ],
+      },
+      {
+        say: 'Rita en liten svans. Prutt!',
+        paths: ['M848 520 C888 540 900 580 888 612'],
+      },
+    ],
+  },
+  {
+    id: 'gris',
+    title: 'Gris',
+    emoji: '🐷',
+    steps: [
+      { say: 'Rita en stor oval – det blir huvudet.', paths: [ellipse(500, 410, 215, 185)] },
+      {
+        say: 'Rita två spetsiga öron.',
+        paths: ['M335 285 L305 165 L420 232', 'M580 232 L695 165 L665 285'],
+      },
+      {
+        say: 'Rita en rund tryne med två hål.',
+        paths: [ellipse(500, 470, 90, 60), ellipse(470, 470, 13, 22), ellipse(530, 470, 13, 22)],
+      },
+      { say: 'Rita ögon och en glad mun.', paths: [dot(420, 365), dot(580, 365), 'M440 555 Q500 588 560 555'] },
+      {
+        say: 'Rita kroppen och två ben.',
+        paths: [
+          'M345 545 C272 670 300 860 380 890 L620 890 C700 860 728 670 655 545',
+          'M425 890 L425 820',
+          'M575 890 L575 820',
+        ],
+      },
+      {
+        say: 'Rita en knorrig svans. Nöff!',
+        paths: ['M700 760 C760 738 785 800 742 812 C708 820 712 770 752 770 C792 770 804 730 790 708'],
+      },
+    ],
+  },
+  {
+    id: 'dino',
+    title: 'Dinosaurie',
+    emoji: '🦕',
+    steps: [
+      { say: 'Rita en stor oval – det blir kroppen.', paths: [ellipse(600, 600, 220, 140)] },
+      {
+        say: 'Rita en jättelång hals.',
+        paths: ['M418 545 C368 445 332 330 322 245', 'M500 478 C452 400 422 322 412 252'],
+      },
+      {
+        say: 'Rita ett litet huvud högst upp.',
+        paths: ['M322 245 C262 245 222 212 232 180 C242 150 322 140 382 160 C422 175 427 220 412 252'],
+      },
+      { say: 'Rita ett öga och en glad mun.', paths: [dot(312, 182), 'M245 208 Q272 224 302 214'] },
+      {
+        say: 'Rita benen.',
+        paths: [
+          'M470 702 L470 860 L532 860 L532 728',
+          'M562 736 L562 860 L624 860 L624 740',
+          'M680 728 L680 860 L742 860 L742 712',
+        ],
+      },
+      {
+        say: 'Rita en lång svans och taggar på ryggen. Roar!',
+        paths: [
+          'M816 560 C890 600 930 680 962 762 C900 722 850 684 800 662',
+          'M520 472 L545 420 L575 462',
+          'M600 462 L625 405 L652 460',
+          'M682 470 L707 418 L732 484',
+          'M756 496 L782 450 L802 522',
+        ],
+      },
+    ],
+  },
+  {
+    id: 'anka',
+    title: 'Anka',
+    emoji: '🦆',
+    steps: [
+      {
+        say: 'Rita en rund kropp med en spetsig stjärt.',
+        paths: ['M300 600 C300 520 420 500 520 540 C620 580 720 520 800 470 C800 620 720 760 520 760 C380 760 300 700 300 600 Z'],
+      },
+      { say: 'Rita ett runt huvud.', paths: [circle(345, 432, 100)] },
+      {
+        say: 'Rita en näbb och ett öga.',
+        paths: ['M248 440 C186 430 156 458 176 480 C206 504 254 490 260 470', dot(334, 402)],
+      },
+      { say: 'Rita en vinge.', paths: ['M450 600 C520 560 640 580 662 640 C600 692 500 692 450 600 Z'] },
+      {
+        say: 'Rita fötterna. Kvack!',
+        paths: ['M470 760 L452 832 L515 832', 'M592 758 L574 832 L637 832'],
+      },
+    ],
+  },
+  {
+    id: 'groda',
+    title: 'Groda',
+    emoji: '🐸',
+    steps: [
+      { say: 'Rita en bred oval – det blir kroppen.', paths: [ellipse(500, 565, 260, 200)] },
+      { say: 'Rita två runda ögon på toppen.', paths: [circle(380, 385, 80), circle(620, 385, 80)] },
+      {
+        say: 'Rita pupiller, näsborrar och ett stort leende.',
+        paths: [circle(380, 390, 30), circle(620, 390, 30), circle(470, 505, 8), circle(530, 505, 8), 'M370 565 Q500 655 630 565'],
+      },
+      {
+        say: 'Rita framben.',
+        paths: ['M385 745 C365 800 335 822 300 832 L422 832', 'M615 745 C635 800 665 822 700 832 L578 832'],
+      },
+      {
+        say: 'Rita bakben på sidorna. Kvak!',
+        paths: ['M262 610 C190 690 200 790 282 805', 'M738 610 C810 690 800 790 718 805'],
+      },
+    ],
+  },
 ]
 
 export const guideById = (id: string) => GUIDES.find((g) => g.id === id) ?? null
