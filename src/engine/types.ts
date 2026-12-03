@@ -1,4 +1,7 @@
-export type Tool = 'pen' | 'crayon' | 'fill' | 'eraser' | 'sticker'
+export type Tool = 'pen' | 'crayon' | 'magic' | 'fill' | 'eraser' | 'sticker'
+
+/** The fun brushes behind the "magic" tool. */
+export type MagicBrush = 'rainbow' | 'glitter' | 'dots' | 'stars'
 
 export interface StrokeStyle {
   tool: Exclude<Tool, 'fill' | 'sticker'>
@@ -9,6 +12,10 @@ export interface StrokeStyle {
   insideLines: boolean
   /** 'pen' | 'mouse' | 'touch' — decides whether real pressure is used. */
   pointerType: string
+  /** Which fun brush, when tool is 'magic'. */
+  magic: MagicBrush
+  /** Also draw the stroke mirrored around the page's vertical centre line. */
+  mirror: boolean
 }
 
 /** A sticker placed on the page (page coordinates, centred on x/y). */

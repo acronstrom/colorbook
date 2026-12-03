@@ -1,7 +1,7 @@
-import type { ReactNode } from 'react'
+import { useState, type ReactNode } from 'react'
 import type { PaintEngine } from '../engine/PaintEngine'
 import { STICKER_EMOJIS, STICKER_SIZE } from '../engine/stickers'
-import type { Tool } from '../engine/types'
+import type { MagicBrush, Tool } from '../engine/types'
 import { pageById } from '../pages'
 import { BRUSH_SIZES, useBoard } from '../store'
 import { ColorPalette } from './ColorPalette'
@@ -14,6 +14,8 @@ import {
   FitIcon,
   HomeIcon,
   InsideLinesIcon,
+  MagicIcon,
+  MirrorIcon,
   RedoIcon,
   RemoveStickerIcon,
   SaveIcon,
@@ -26,9 +28,17 @@ import { visiblePageCenter } from './viewport'
 const TOOLS: { id: Tool; label: string; icon: (color: string) => ReactNode }[] = [
   { id: 'pen', label: 'Pensel', icon: (c) => <BrushIcon color={c} /> },
   { id: 'crayon', label: 'Krita', icon: (c) => <CrayonIcon color={c} /> },
+  { id: 'magic', label: 'Magiska penslar', icon: () => <MagicIcon /> },
   { id: 'fill', label: 'Fyll', icon: (c) => <FillIcon color={c} /> },
   { id: 'eraser', label: 'Sudd', icon: () => <EraserIcon /> },
   { id: 'sticker', label: 'Klistermärken', icon: () => <StickerIcon /> },
+]
+
+const MAGIC: { id: MagicBrush; label: string; icon: string }[] = [
+  { id: 'rainbow', label: 'Regnbåge', icon: '🌈' },
+  { id: 'glitter', label: 'Glitter', icon: '✨' },
+  { id: 'dots', label: 'Prickar', icon: '🔴' },
+  { id: 'stars', label: 'Stjärnor', icon: '⭐' },
 ]
 
 /** On-screen dot for each brush size (px). */
@@ -130,10 +140,17 @@ export function BottomBar({ engine }: { engine: PaintEngine }) {
     toggleInsideLines,
     selectedSticker,
     selectSticker,
+    magicBrush,
+    setMagicBrush,
+    mirror,
+    toggleMirror,
     toolbarHidden,
     setToolbarHidden,
   } = useBoard()
   const stickerMode = tool === 'sticker'
+  /** Fun-brush picker above the magic button. */
+  const [magicOpen, setMagicOpen] = useState(false)
+  const currentMagic = MAGIC.find((m) => m.id === magicBrush) ?? MAGIC[0]
 
   if (toolbarHidden) {
     const current = TOOLS.find((t) => t.id === tool) ?? TOOLS[0]
@@ -155,17 +172,57 @@ export function BottomBar({ engine }: { engine: PaintEngine }) {
         <ChevronIcon />
       </button>
       <div className="group">
-        {TOOLS.map((t) => (
-          <button
-            key={t.id}
-            className={`top-btn tool-btn c-${t.id} ${tool === t.id ? 'selected' : ''}`}
-            onClick={() => setTool(t.id)}
-            aria-label={t.label}
-            aria-pressed={tool === t.id}
-          >
-            {t.icon(color)}
-          </button>
-        ))}
+        {TOOLS.map((t) =>
+          t.id === 'magic' ? (
+            <span key={t.id} className="magic-wrap">
+              <button
+                className={`top-btn tool-btn c-magic ${tool === 'magic' ? 'selected' : ''}`}
+                onClick={() => {
+                  // First tap picks the tool and shows the brushes; tapping again toggles them.
+                  setMagicOpen(tool === 'magic' ? !magicOpen : true)
+                  setTool('magic')
+                }}
+                aria-label={t.label}
+                aria-pressed={tool === 'magic'}
+                aria-expanded={tool === 'magic' && magicOpen}
+              >
+                {t.icon(color)}
+                <span className="magic-badge" aria-hidden="true">
+                  {currentMagic.icon}
+                </span>
+              </button>
+              {tool === 'magic' && magicOpen && (
+                <div className="magic-pop" role="group" aria-label="Magisk pensel">
+                  {MAGIC.map((m) => (
+                    <button
+                      key={m.id}
+                      className={`magic-kind ${magicBrush === m.id ? 'active' : ''}`}
+                      onClick={() => {
+                        setMagicBrush(m.id)
+                        setMagicOpen(false)
+                      }}
+                      aria-label={m.label}
+                      aria-pressed={magicBrush === m.id}
+                    >
+                      <span className="magic-kind-icon">{m.icon}</span>
+                      <small>{m.label}</small>
+                    </button>
+                  ))}
+                </div>
+              )}
+            </span>
+          ) : (
+            <button
+              key={t.id}
+              className={`top-btn tool-btn c-${t.id} ${tool === t.id ? 'selected' : ''}`}
+              onClick={() => setTool(t.id)}
+              aria-label={t.label}
+              aria-pressed={tool === t.id}
+            >
+              {t.icon(color)}
+            </button>
+          ),
+        )}
         {!stickerMode && (
           <button
             className={`top-btn tool-btn c-inside ${insideLines ? 'selected' : 'off'}`}
@@ -177,7 +234,19 @@ export function BottomBar({ engine }: { engine: PaintEngine }) {
             <InsideLinesIcon color={color} />
           </button>
         )}
+        {!stickerMode && (
+          <button
+            className={`top-btn tool-btn c-mirror ${mirror ? 'selected' : 'off'}`}
+            onClick={toggleMirror}
+            aria-label="Spegelritning"
+            aria-pressed={mirror}
+            title="Spegel"
+          >
+            <MirrorIcon color={color} />
+          </button>
+        )}
       </div>
+
 
       {stickerMode ? (
         <div className="palette-row">

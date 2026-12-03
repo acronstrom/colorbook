@@ -506,6 +506,8 @@ button {
 .c-eraser { --face: #f3e5f5; --edge: #dcbde3; }
 .c-sticker { --face: #fff8d6; --edge: #f0dc93; }
 .c-inside { --face: #e8f5e9; --edge: #b9dfbb; }
+.c-magic { --face: #ede7f6; --edge: #cfc0ea; }
+.c-mirror { --face: #e0f7fa; --edge: #a9e3ea; }
 .c-remove { --face: #ffebee; --edge: #f5c2c7; }
 
 .tool-btn svg {
@@ -1006,4 +1008,68 @@ button {
 .topbar-show svg {
   width: 30px;
   height: 30px;
+}
+
+/* ---------- magic brush picker (popover above the wand) ---------- */
+.magic-wrap {
+  position: relative;
+  display: inline-flex;
+}
+.tool-btn.c-magic {
+  position: relative;
+}
+.magic-badge {
+  position: absolute;
+  right: -6px;
+  bottom: -6px;
+  font-size: 20px;
+  line-height: 1;
+  filter: drop-shadow(0 1px 1px rgba(0, 0, 0, 0.25));
+}
+.magic-pop {
+  position: absolute;
+  z-index: 5;
+  bottom: calc(100% + 14px);
+  left: -10px;
+  display: flex;
+  gap: 8px;
+  padding: 10px;
+  border-radius: 20px;
+  background: #fffbf5;
+  box-shadow: 0 8px 24px rgba(122, 92, 62, 0.28);
+}
+.magic-kind {
+  width: 76px;
+  height: 80px;
+  border-radius: 16px;
+  background: #f6f0ff;
+  display: grid;
+  place-items: center;
+  align-content: center;
+  gap: 2px;
+  color: var(--ink);
+}
+.magic-kind-icon {
+  font-size: 32px;
+  line-height: 1;
+}
+.magic-kind small {
+  font-size: 13px;
+  font-weight: 700;
+}
+.magic-kind.active {
+  background: #d1c4e9;
+  box-shadow: 0 0 0 3px #9575cd;
+}
+/* Narrower tool buttons on portrait iPads, so tools + sizes fit on one row. */
+@media (orientation: portrait) and (max-width: 900px) {
+  .bar.bottom .tool-btn {
+    width: 54px;
+  }
+  .bar.bottom .group {
+    gap: 6px;
+  }
+  .sizes .size {
+    width: 44px;
+  }
 }

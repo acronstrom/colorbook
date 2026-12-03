@@ -1,6 +1,6 @@
 import Konva from 'konva'
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
-import { Circle, Group, Image as KImage, Layer, Path, Rect, Shape, Stage } from 'react-konva'
+import { Circle, Group, Image as KImage, Layer, Line, Path, Rect, Shape, Stage } from 'react-konva'
 import type { PaintEngine } from '../engine/PaintEngine'
 import { PAGE_SIZE } from '../engine/regions'
 import { GUIDE_BOX, guideById } from '../guides'
@@ -38,6 +38,7 @@ export function ColoringBoard({ engine }: { engine: PaintEngine }) {
   const setHistory = useBoard((s) => s.setHistory)
   const activeGuide = useBoard((s) => s.guide)
   const guideGhost = useBoard((s) => s.guideGhost)
+  const mirror = useBoard((s) => s.mirror)
   const ghost = activeGuide && guideGhost ? guideById(activeGuide.id) : null
   // Portrait: the guide panel is a strip along the top; keep the page below it.
   const guideSmall = useBoard((s) => s.guideSmall)
@@ -168,6 +169,16 @@ export function ColoringBoard({ engine }: { engine: PaintEngine }) {
               shadowBlur={40}
               shadowOffsetY={10}
             />
+            {/* Mirror drawing: show where the mirror is (never saved). */}
+            {mirror && (
+              <Line
+                points={[PAGE_SIZE / 2, 0, PAGE_SIZE / 2, PAGE_SIZE]}
+                stroke="#4dd0e1"
+                strokeWidth={4}
+                dash={[24, 18]}
+                opacity={0.7}
+              />
+            )}
             {/* Guide lines to draw over: on the paper, under the paint (never saved). */}
             {ghost && activeGuide && (
               <Group scaleX={PAGE_SIZE / GUIDE_BOX} scaleY={PAGE_SIZE / GUIDE_BOX}>

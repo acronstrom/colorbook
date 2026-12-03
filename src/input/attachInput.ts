@@ -137,6 +137,8 @@ export function attachInput(el: HTMLElement, stage: Konva.Stage, engine: PaintEn
         size: BRUSH_SIZES[st.sizeIndex],
         insideLines: st.insideLines,
         pointerType: e.pointerType,
+        magic: st.magicBrush,
+        mirror: st.mirror,
       },
       e.timeStamp,
     )

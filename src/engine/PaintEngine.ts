@@ -34,6 +34,21 @@ interface ActiveStroke {
   tailStart: number
   /** Everything this stroke touched; becomes the undo patch. */
   dirty: Box | null
+  /**
+   * Magic brushes and mirrored strokes skip the vector tail: everything is drawn
+   * into `live` every frame (with its own masking, so both mirror halves work).
+   */
+  immediate: boolean
+  /** Region mask for the mirrored half (mirror only). */
+  mask2: RegionMask | null
+  /** Rainbow: hue at the start; changes with the distance drawn. */
+  hue0: number
+  /** Distance drawn so far (page px) and the last point counted. */
+  length: number
+  lenIdx: number
+  /** Stamp brushes: distance left to the next stamp, and the last point walked. */
+  toNext: number
+  stampIdx: number
 }
 
 /** Public view of the active stroke, for the renderer. */
@@ -138,6 +153,7 @@ function outlineToPath(outline: number[][]): Path2D {
 function strokeOptions(style: StrokeStyle, last: boolean): StrokeOptions {
   switch (style.tool) {
     case 'pen':
+    case 'magic':
       return { size: style.size, thinning: style.pointerType === 'pen' ? 0.5 : 0, smoothing: 0.5, streamline: 0.12, simulatePressure: false, last }
     case 'crayon':
       return { size: style.size, thinning: 0.15, smoothing: 0.5, streamline: 0.12, simulatePressure: false, last }
@@ -220,7 +236,8 @@ export class PaintEngine {
   get isReady() { return this.regions !== null }
   get activeStroke(): ActiveStrokeInfo | null {
     const s = this.stroke
-    return s ? { tool: s.style.tool, color: s.style.color, mask: s.mask } : null
+    // Immediate strokes mask themselves; the view must not mask the live layer again.
+    return s ? { tool: s.style.tool, color: s.style.color, mask: s.immediate ? null : s.mask } : null
   }
 
   /** Load a page's line art, optionally restoring a saved paint layer (PNG). */
@@ -279,7 +296,8 @@ export class PaintEngine {
     if (!this.regions) return
     this.snapshotCtx.clearRect(0, 0, PAGE_SIZE, PAGE_SIZE)
     this.snapshotCtx.drawImage(this.paint, 0, 0)
-    const mask = style.insideLines && style.tool !== 'eraser' ? this.maskAt(x, y) : null
+    const masked = style.insideLines && style.tool !== 'eraser'
+    const mask = masked ? this.maskAt(x, y) : null
     this.stroke = {
       style,
       points: [[x, y, pressure]],
@@ -288,6 +306,13 @@ export class PaintEngine {
       mask,
       tailStart: 0,
       dirty: null,
+      immediate: style.tool === 'magic' || style.mirror,
+      mask2: masked && style.mirror ? this.maskAt(PAGE_SIZE - x, y) : null,
+      hue0: Math.random() * 360,
+      length: 0,
+      lenIdx: 0,
+      toNext: 0,
+      stampIdx: 0,
     }
     this.strokeStartTime = performance.now()
     this.frameCount = 0
@@ -319,7 +344,8 @@ export class PaintEngine {
     const s = this.stroke
     if (!s) return
     this.cancelFrame()
-    this.freeze(s, s.points.slice(s.tailStart))
+    if (s.immediate) this.drawImmediate(s)
+    else this.freeze(s, s.points.slice(s.tailStart))
     this.tail = null
 
     const d = s.dirty
@@ -372,6 +398,16 @@ export class PaintEngine {
     const s = this.stroke
     if (!s) return
     const t0 = performance.now()
+
+    if (s.immediate) {
+      this.drawImmediate(s)
+      this.tail = null
+      this.stats.predictedPx = 0
+      this.frameCount++
+      this.stats.renderMs = this.stats.renderMs * 0.9 + (performance.now() - t0) * 0.1
+      this.onChange('live')
+      return
+    }
 
     if (s.points.length - s.tailStart >= CHUNK_POINTS) {
       const end = s.points.length
@@ -490,6 +526,189 @@ export class PaintEngine {
       ctx.drawImage(s.mask.canvas, s.mask.x, s.mask.y)
     }
     ctx.restore()
+  }
+
+  // ---------- magic brushes & mirror ----------
+
+  /** The stroke's halves: as drawn, and mirrored if mirror is on. */
+  private sides(s: ActiveStroke): { flip: boolean; mask: RegionMask | null }[] {
+    const own = { flip: false, mask: s.mask }
+    return s.style.mirror ? [own, { flip: true, mask: s.mask2 }] : [own]
+  }
+
+  /** Draw everything new in an immediate stroke (called every frame and at the end). */
+  private drawImmediate(s: ActiveStroke) {
+    const end = s.points.length
+    for (let i = Math.max(s.lenIdx, 1); i < end; i++) {
+      const [x0, y0] = s.points[i - 1]
+      const [x1, y1] = s.points[i]
+      s.length += Math.hypot(x1 - x0, y1 - y0)
+    }
+    s.lenIdx = end
+
+    const magic = s.style.tool === 'magic' ? s.style.magic : null
+    if (magic === 'dots' || magic === 'stars') {
+      this.drawStamps(s, magic)
+      return
+    }
+
+    const points = s.points.slice(s.tailStart, end)
+    // Keep just the last point as overlap: round caps join the pieces seamlessly,
+    // and glitter drawn on the previous piece isn't painted over again.
+    s.tailStart = Math.max(end - 1, 0)
+    const outline = getStroke(points, strokeOptions(s.style, true))
+    if (outline.length < 3) return
+    const box = outlineBox(outline, 3)
+    if (!box) return
+    const path = outlineToPath(outline)
+
+    if (s.style.tool === 'eraser') {
+      for (const side of this.sides(s)) {
+        const ctx = this.paintCtx
+        ctx.save()
+        ctx.globalCompositeOperation = 'destination-out'
+        if (side.flip) ctx.setTransform(-1, 0, 0, 1, PAGE_SIZE, 0)
+        ctx.fill(path)
+        ctx.restore()
+        s.dirty = union(s.dirty, side.flip ? flipBox(box) : box)
+      }
+      this.onChange('paint')
+      return
+    }
+
+    const color = magic === 'rainbow' ? rainbowColor(s.hue0, s.length) : s.style.color
+    const sparkles = magic === 'glitter' ? this.sparklesAlong(s, points) : []
+    for (const side of this.sides(s)) {
+      this.drawMasked(s, side, box, (ctx) => {
+        ctx.fillStyle = color
+        ctx.fill(path)
+        for (const sp of sparkles) drawSparkle(ctx, sp)
+      })
+    }
+  }
+
+  /** Glitter: a few sparkles scattered over the newest piece of the stroke. */
+  private sparklesAlong(s: ActiveStroke, points: number[][]): Sparkle[] {
+    const out: Sparkle[] = []
+    const size = s.style.size
+    const every = Math.max(size * 0.7, 6)
+    for (let i = 1; i < points.length; i++) {
+      const [x0, y0] = points[i - 1]
+      const [x1, y1] = points[i]
+      s.toNext -= Math.hypot(x1 - x0, y1 - y0)
+      while (s.toNext <= 0) {
+        s.toNext += every * (0.6 + Math.random() * 0.8)
+        const t = Math.random()
+        const r = (Math.random() * size) / 2
+        const a = Math.random() * Math.PI * 2
+        out.push({
+          x: x0 + (x1 - x0) * t + Math.cos(a) * r,
+          y: y0 + (y1 - y0) * t + Math.sin(a) * r,
+          r: Math.max(3, size * (0.18 + Math.random() * 0.25)),
+          color: Math.random() < 0.7 ? '#ffffff' : '#fff59d',
+        })
+      }
+    }
+    return out
+  }
+
+  /** Dots / stars: stamps placed at even distances along the stroke. */
+  private drawStamps(s: ActiveStroke, kind: 'dots' | 'stars') {
+    const size = s.style.size
+    const spacing = kind === 'dots' ? Math.max(size * 1.7, 10) : Math.max(size * 2.4, 16)
+    const stamps: { x: number; y: number; r: number; rot: number }[] = []
+    const add = (x: number, y: number) =>
+      stamps.push({
+        x,
+        y,
+        r: kind === 'dots' ? Math.max(size / 2, 2) : Math.max(size * (0.8 + Math.random() * 0.5), 6),
+        rot: Math.random() * Math.PI,
+      })
+    if (s.stampIdx === 0) {
+      add(s.points[0][0], s.points[0][1])
+      s.toNext = spacing
+      s.stampIdx = 1
+    }
+    for (let i = s.stampIdx; i < s.points.length; i++) {
+      const [x0, y0] = s.points[i - 1]
+      const [x1, y1] = s.points[i]
+      const d = Math.hypot(x1 - x0, y1 - y0)
+      let walked = 0
+      while (walked + s.toNext <= d) {
+        walked += s.toNext
+        add(x0 + ((x1 - x0) * walked) / d, y0 + ((y1 - y0) * walked) / d)
+        s.toNext = spacing
+      }
+      s.toNext -= d - walked
+    }
+    s.stampIdx = s.points.length
+    if (stamps.length === 0) return
+
+    let minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity
+    for (const st of stamps) {
+      minX = Math.min(minX, st.x - st.r)
+      minY = Math.min(minY, st.y - st.r)
+      maxX = Math.max(maxX, st.x + st.r)
+      maxY = Math.max(maxY, st.y + st.r)
+    }
+    const box = outlineBox([[minX, minY], [maxX, maxY]], 3)
+    if (!box) return
+    const color = s.style.color
+    for (const side of this.sides(s)) {
+      this.drawMasked(s, side, box, (ctx) => {
+        ctx.fillStyle = color
+        for (const st of stamps) {
+          ctx.beginPath()
+          if (kind === 'dots') ctx.arc(st.x, st.y, st.r, 0, Math.PI * 2)
+          else starPath(ctx, st.x, st.y, st.r, st.rot)
+          ctx.fill()
+        }
+      })
+    }
+  }
+
+  /**
+   * Draw into `live` through a scratch canvas: draw (mirrored if needed), mask with
+   * this half's region, then add it on top. Masking in place would cut away the
+   * other half where the two overlap.
+   */
+  private drawMasked(
+    s: ActiveStroke,
+    side: { flip: boolean; mask: RegionMask | null },
+    pageBox: Box,
+    draw: (ctx: CanvasRenderingContext2D) => void,
+  ) {
+    let box: Box | null = side.flip ? flipBox(pageBox) : pageBox
+    const m = side.mask
+    if (m) box = intersect(box, { x: m.x, y: m.y, w: m.canvas.width, h: m.canvas.height })
+    if (!box) return
+    const sc = this.scratchFor(box.w, box.h)
+    const c = sc.getContext('2d')!
+    c.setTransform(1, 0, 0, 1, -box.x, -box.y)
+    c.clearRect(box.x, box.y, box.w, box.h)
+    c.save()
+    if (side.flip) c.transform(-1, 0, 0, 1, PAGE_SIZE, 0)
+    draw(c)
+    c.restore()
+    if (m) {
+      c.globalCompositeOperation = 'destination-in'
+      c.drawImage(m.canvas, m.x, m.y)
+      c.globalCompositeOperation = 'source-over'
+    }
+    c.setTransform(1, 0, 0, 1, 0, 0)
+    this.liveCtx.drawImage(sc, 0, 0, box.w, box.h, box.x, box.y, box.w, box.h)
+    s.dirty = union(s.dirty, box)
+  }
+
+  private scratch: HTMLCanvasElement | null = null
+  /** A reusable canvas at least w × h (grown on demand, never shrunk). */
+  private scratchFor(w: number, h: number) {
+    let sc = this.scratch
+    if (!sc || sc.width < w || sc.height < h) {
+      sc = makeCanvas(Math.max(w, sc?.width ?? 0, 256), Math.max(h, sc?.height ?? 0, 256))
+      this.scratch = sc
+    }
+    return sc
   }
 
   private applyGrain(box: Box) {
@@ -650,6 +869,45 @@ export class PaintEngine {
     this.masks.set(id, mask)
     return mask
   }
+}
+
+interface Sparkle {
+  x: number
+  y: number
+  r: number
+  color: string
+}
+
+const flipBox = (b: Box): Box => ({ x: PAGE_SIZE - b.x - b.w, y: b.y, w: b.w, h: b.h })
+
+/** Bright rainbow colour that cycles with the distance drawn. */
+const rainbowColor = (hue0: number, length: number) => `hsl(${Math.round(hue0 + length * 0.35) % 360} 90% 55%)`
+
+/** A four-pointed twinkle. */
+function drawSparkle(ctx: CanvasRenderingContext2D, sp: Sparkle) {
+  const { x, y, r } = sp
+  const k = r * 0.28
+  ctx.fillStyle = sp.color
+  ctx.beginPath()
+  ctx.moveTo(x, y - r)
+  ctx.quadraticCurveTo(x + k, y - k, x + r, y)
+  ctx.quadraticCurveTo(x + k, y + k, x, y + r)
+  ctx.quadraticCurveTo(x - k, y + k, x - r, y)
+  ctx.quadraticCurveTo(x - k, y - k, x, y - r)
+  ctx.fill()
+}
+
+/** Five-pointed star path (not filled). */
+function starPath(ctx: CanvasRenderingContext2D, x: number, y: number, r: number, rot: number) {
+  for (let i = 0; i < 10; i++) {
+    const a = rot - Math.PI / 2 + (i * Math.PI) / 5
+    const rr = i % 2 === 0 ? r : r * 0.45
+    const px = x + Math.cos(a) * rr
+    const py = y + Math.sin(a) * rr
+    if (i === 0) ctx.moveTo(px, py)
+    else ctx.lineTo(px, py)
+  }
+  ctx.closePath()
 }
 
 /** Alpha-noise texture, scaled up so the grain stays visible when the page is shown at ~0.5×. */
