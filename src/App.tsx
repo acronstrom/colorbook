@@ -63,7 +63,7 @@ export default function App() {
     <div className="app">
       <TopBar engine={engine} onHome={goHome} />
       <ColoringBoard engine={engine} />
-      <BottomBar />
+      <BottomBar engine={engine} />
       {showPerf && <PerfHud engine={engine} />}
     </div>
   )

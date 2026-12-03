@@ -1,4 +1,5 @@
 import Dexie, { type EntityTable } from 'dexie'
+import type { Sticker } from '../engine/types'
 
 /** One saved painting per page (the colour layer only; the line art comes from the page). */
 export interface Painting {
@@ -7,6 +8,8 @@ export interface Painting {
   paint: Blob
   /** Small JPEG of the finished picture, for the page picker. */
   thumb: Blob
+  /** Added later; missing on paintings saved before stickers existed. */
+  stickers?: Sticker[]
   updatedAt: number
 }
 

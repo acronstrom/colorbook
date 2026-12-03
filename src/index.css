@@ -328,3 +328,19 @@ button {
   -webkit-user-select: none;
   user-select: none;
 }
+
+/* ---------- stickers ---------- */
+
+.sticker-btn {
+  flex: 0 0 auto;
+  width: 52px;
+  height: 52px;
+  border-radius: 14px;
+  background: #fff;
+  font-size: 32px;
+  line-height: 52px;
+  box-shadow: 0 2px 0 rgba(0, 0, 0, 0.08);
+}
+.sticker-btn:active {
+  transform: scale(0.9);
+}
