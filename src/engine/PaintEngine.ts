@@ -23,6 +23,10 @@ export type ChangeKind = 'paint' | 'live' | 'stroke' | 'page' | 'history'
 interface ActiveStroke {
   style: StrokeStyle
   points: number[][]
+  /** Event timestamp (ms, same clock as performance.now()) per point. */
+  times: number[]
+  /** Latest native predicted points (getPredictedEvents), if the browser has them. */
+  predicted: number[][]
   mask: RegionMask | null
   /** Index of the first point of the not-yet-frozen tail (includes overlap). */
   tailStart: number
@@ -44,7 +48,14 @@ export interface EngineStats {
   pointsPerSec: number
   /** Frames rendered per second during the last stroke. */
   fps: number
+  /** How far ahead (page px) the last frame drew the predicted stroke. */
+  predictedPx: number
 }
+
+/** Use the pen's speed over this window to extrapolate. */
+const VELOCITY_WINDOW_MS = 24
+/** Stop predicting when no new sample arrived for this long (pen has stopped). */
+const STALE_MS = 40
 
 const MAX_HISTORY_BYTES = 150 * 1024 * 1024
 /** Freeze the tail into the bitmap once it has this many points. */
@@ -154,7 +165,12 @@ export class PaintEngine {
   readonly grain = makeGrain()
   /** Vector outline of the unfrozen end of the stroke in progress. */
   tail: Path2D | null = null
-  readonly stats: EngineStats = { renderMs: 0, pointsPerSec: 0, fps: 0 }
+  readonly stats: EngineStats = { renderMs: 0, pointsPerSec: 0, fps: 0, predictedPx: 0 }
+  /**
+   * Draw the stroke this many ms ahead of the pen (0 = off). Only the vector tail
+   * is extended; frozen chunks and the saved painting use real samples only.
+   */
+  predictionMs = 18
 
   /**
    * Bumped on every committed change to the painting (stroke, fill, undo, redo, clear).
@@ -176,6 +192,7 @@ export class PaintEngine {
   private raf = 0
   private strokeStartTime = 0
   private frameCount = 0
+  private settleTimer = 0
 
   /** Listen for changes; returns an unsubscribe function. */
   subscribe(fn: (kind: ChangeKind) => void) {
@@ -247,22 +264,40 @@ export class PaintEngine {
 
   // ---------- strokes ----------
 
-  beginStroke(x: number, y: number, pressure: number, style: StrokeStyle) {
+  beginStroke(x: number, y: number, pressure: number, style: StrokeStyle, time = performance.now()) {
     if (!this.regions) return
     this.snapshotCtx.clearRect(0, 0, PAGE_SIZE, PAGE_SIZE)
     this.snapshotCtx.drawImage(this.paint, 0, 0)
     const mask = style.insideLines && style.tool !== 'eraser' ? this.maskAt(x, y) : null
-    this.stroke = { style, points: [[x, y, pressure]], mask, tailStart: 0, dirty: null }
+    this.stroke = {
+      style,
+      points: [[x, y, pressure]],
+      times: [time],
+      predicted: [],
+      mask,
+      tailStart: 0,
+      dirty: null,
+    }
     this.strokeStartTime = performance.now()
     this.frameCount = 0
     this.onChange('stroke')
     this.renderFrame()
   }
 
-  /** Queue points; rendering happens at most once per animation frame. */
-  addPoints(points: number[][]) {
-    if (!this.stroke || points.length === 0) return
-    this.stroke.points.push(...points)
+  /**
+   * Queue samples (with their event timestamps) and optionally the browser's own
+   * predicted points. Rendering happens at most once per animation frame.
+   */
+  addPoints(points: number[][], times: number[], predicted: number[][] = []) {
+    const s = this.stroke
+    if (!s || points.length === 0) return
+    s.points.push(...points)
+    s.times.push(...times)
+    s.predicted = predicted
+    this.requestFrame()
+  }
+
+  private requestFrame() {
     if (!this.raf) this.raf = requestAnimationFrame(() => {
       this.raf = 0
       this.renderFrame()
@@ -319,6 +354,7 @@ export class PaintEngine {
   private cancelFrame() {
     if (this.raf) cancelAnimationFrame(this.raf)
     this.raf = 0
+    clearTimeout(this.settleTimer)
   }
 
   private renderFrame() {
@@ -332,7 +368,16 @@ export class PaintEngine {
       s.tailStart = this.overlapStart(s, end - 1)
     }
 
-    const outline = getStroke(s.points.slice(s.tailStart), strokeOptions(s.style, false))
+    const prediction = this.predict(s)
+    const tailPoints = s.points.slice(s.tailStart)
+    const outline = getStroke(
+      prediction.length ? tailPoints.concat(prediction) : tailPoints,
+      strokeOptions(s.style, false),
+    )
+    // If the pen stops, no more events arrive: redraw once without the guess so
+    // the stroke doesn't stay drawn past the pen tip.
+    clearTimeout(this.settleTimer)
+    if (prediction.length) this.settleTimer = window.setTimeout(() => this.requestFrame(), STALE_MS + 5)
     this.tail = outline.length >= 3 ? outlineToPath(outline) : null
     if (this.tail) {
       const box = outlineBox(outline, 3)
@@ -342,6 +387,41 @@ export class PaintEngine {
     this.frameCount++
     this.stats.renderMs = this.stats.renderMs * 0.9 + (performance.now() - t0) * 0.1
     this.onChange('live')
+  }
+
+  /**
+   * Where the pen will be in `predictionMs`: the browser's own predicted events if
+   * it has them (Chrome), else a linear extrapolation of the recent velocity
+   * (Safari has no getPredictedEvents). Capped so sharp turns can't overshoot far.
+   */
+  private predict(s: ActiveStroke): number[][] {
+    this.stats.predictedPx = 0
+    if (this.predictionMs <= 0 || s.style.tool === 'eraser') return []
+    const n = s.points.length
+    const tLast = s.times[n - 1]
+    if (n < 3 || performance.now() - tLast > STALE_MS) return []
+    const [x1, y1, p1] = s.points[n - 1]
+
+    if (s.predicted.length) {
+      const [px, py] = s.predicted[s.predicted.length - 1]
+      this.stats.predictedPx = Math.round(Math.hypot(px - x1, py - y1))
+      return s.predicted
+    }
+
+    let k = n - 2
+    while (k > 0 && tLast - s.times[k] < VELOCITY_WINDOW_MS) k--
+    const dt = tLast - s.times[k]
+    if (dt <= 0) return []
+    const [x0, y0] = s.points[k]
+    const vx = (x1 - x0) / dt
+    const vy = (y1 - y0) / dt
+    const speed = Math.hypot(vx, vy) // page px per ms
+    if (speed < 0.05) return []
+
+    const maxDist = 40 + s.style.size
+    const h = Math.min(this.predictionMs, maxDist / speed)
+    this.stats.predictedPx = Math.round(speed * h)
+    return [1 / 3, 2 / 3, 1].map((f) => [x1 + vx * h * f, y1 + vy * h * f, p1])
   }
 
   /**
