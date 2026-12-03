@@ -7,6 +7,7 @@ import { BRUSH_SIZES, useBoard } from '../store'
 import { ColorPalette } from './ColorPalette'
 import {
   BrushIcon,
+  ChevronIcon,
   CrayonIcon,
   EraserIcon,
   FillIcon,
@@ -108,11 +109,30 @@ export function BottomBar({ engine }: { engine: PaintEngine }) {
     toggleInsideLines,
     selectedSticker,
     selectSticker,
+    toolbarHidden,
+    setToolbarHidden,
   } = useBoard()
   const stickerMode = tool === 'sticker'
 
+  if (toolbarHidden) {
+    const current = TOOLS.find((t) => t.id === tool) ?? TOOLS[0]
+    return (
+      <button
+        className={`top-btn toolbar-show c-${current.id}`}
+        onClick={() => setToolbarHidden(false)}
+        aria-label="Visa verktygen"
+      >
+        {current.icon(color)}
+        <ChevronIcon up />
+      </button>
+    )
+  }
+
   return (
     <footer className="bar bottom">
+      <button className="toolbar-hide" onClick={() => setToolbarHidden(true)} aria-label="Göm verktygen">
+        <ChevronIcon />
+      </button>
       <div className="group">
         {TOOLS.map((t) => (
           <button

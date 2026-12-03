@@ -73,13 +73,27 @@ export function ColoringBoard({ engine }: { engine: PaintEngine }) {
     })
   }, [engine, setHistory])
 
-  // Fit the page to the screen on resize, page change or "reset view".
+  // Fit the page to the screen on page change or "reset view".
+  const fitted = useRef<{ w: number; h: number; scale: number } | null>(null)
+  useEffect(() => {
+    fitted.current = null
+  }, [pageId, viewResetTick])
   useEffect(() => {
     const st = stageRef.current
     if (!st || !hasStage) return
-    const s = Math.min(box.w / PAGE_SIZE, box.h / PAGE_SIZE) * 0.94
-    st.scale({ x: s, y: s })
-    st.position({ x: (box.w - PAGE_SIZE * s) / 2, y: (box.h - PAGE_SIZE * s) / 2 })
+    const fit = () => Math.min(box.w / PAGE_SIZE, box.h / PAGE_SIZE) * 0.94
+    const prev = fitted.current
+    if (prev && st.scaleX() !== prev.scale) {
+      // The child has zoomed/panned: on a resize (e.g. the tool bar hiding) keep
+      // their view and just keep the same page point in the middle.
+      st.position({ x: st.x() + (box.w - prev.w) / 2, y: st.y() + (box.h - prev.h) / 2 })
+      fitted.current = { w: box.w, h: box.h, scale: prev.scale }
+    } else {
+      const s = fit()
+      st.scale({ x: s, y: s })
+      st.position({ x: (box.w - PAGE_SIZE * s) / 2, y: (box.h - PAGE_SIZE * s) / 2 })
+      fitted.current = { w: box.w, h: box.h, scale: s }
+    }
     st.batchDraw()
   }, [box.w, box.h, hasStage, pageId, viewResetTick])
 

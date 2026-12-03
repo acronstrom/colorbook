@@ -568,3 +568,45 @@ button {
   .palette { gap: 6px; }
   .palette .swatch { width: 40px; height: 40px; }
 }
+
+/* ---------- hide / show the bottom tool bar ---------- */
+.app {
+  position: relative;
+}
+.toolbar-hide {
+  position: absolute;
+  right: 18px;
+  top: -36px;
+  width: 80px;
+  height: 36px;
+  display: grid;
+  place-items: center;
+  border-radius: 18px 18px 0 0;
+  background: var(--bar);
+  box-shadow: 0 -5px 8px rgba(122, 92, 62, 0.1);
+}
+.toolbar-hide svg {
+  width: 28px;
+  height: 28px;
+}
+.toolbar-show {
+  position: absolute;
+  z-index: 2;
+  right: calc(18px + env(safe-area-inset-right));
+  bottom: calc(18px + env(safe-area-inset-bottom));
+  width: auto;
+  height: 64px;
+  padding: 0 10px 0 14px;
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  border-radius: 32px;
+}
+.toolbar-show svg {
+  width: 40px;
+  height: 40px;
+}
+.toolbar-show svg:last-child {
+  width: 26px;
+  height: 26px;
+}
