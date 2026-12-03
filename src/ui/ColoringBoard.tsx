@@ -1,12 +1,17 @@
 import Konva from 'konva'
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
-import { Circle, Image as KImage, Layer, Rect, Shape, Stage } from 'react-konva'
+import { Circle, Group, Image as KImage, Layer, Path, Rect, Shape, Stage } from 'react-konva'
 import type { PaintEngine } from '../engine/PaintEngine'
 import { PAGE_SIZE } from '../engine/regions'
+import { GUIDE_BOX, guideById } from '../guides'
 import { attachInput } from '../input/attachInput'
 import { BRUSH_SIZES, useBoard } from '../store'
+import { GuidePanel } from './GuidePanel'
 import { StickerLayer } from './StickerLayer'
 import { viewport } from './viewport'
+
+/** Height of the guide panel strip in portrait (keep in sync with index.css). */
+const GUIDE_STRIP_H = 190
 
 // Cap at 2: a 3× iPad canvas costs a lot of fill-rate for no visible gain.
 Konva.pixelRatio = Math.min(window.devicePixelRatio || 1, 2)
@@ -31,6 +36,13 @@ export function ColoringBoard({ engine }: { engine: PaintEngine }) {
   const pageId = useBoard((s) => s.pageId)
   const viewResetTick = useBoard((s) => s.viewResetTick)
   const setHistory = useBoard((s) => s.setHistory)
+  const activeGuide = useBoard((s) => s.guide)
+  const guideGhost = useBoard((s) => s.guideGhost)
+  const ghost = activeGuide && guideGhost ? guideById(activeGuide.id) : null
+  // Portrait: the guide panel is a strip along the top; keep the page below it.
+  const guideSmall = useBoard((s) => s.guideSmall)
+  const guideOpen = !!activeGuide && !guideSmall
+  const topInset = guideOpen && box.h > box.w ? GUIDE_STRIP_H : 0
   const hasStage = box.w > 0 && box.h > 0
 
   useLayoutEffect(() => {
@@ -79,11 +91,11 @@ export function ColoringBoard({ engine }: { engine: PaintEngine }) {
   const fitted = useRef<{ w: number; h: number; scale: number } | null>(null)
   useEffect(() => {
     fitted.current = null
-  }, [pageId, viewResetTick])
+  }, [pageId, viewResetTick, topInset])
   useEffect(() => {
     const st = stageRef.current
     if (!st || !hasStage) return
-    const fit = () => Math.min(box.w / PAGE_SIZE, box.h / PAGE_SIZE) * 0.94
+    const fit = () => Math.min(box.w / PAGE_SIZE, (box.h - topInset) / PAGE_SIZE) * 0.94
     const prev = fitted.current
     if (prev && st.scaleX() !== prev.scale) {
       // The child has zoomed/panned: on a resize (e.g. the tool bar hiding) keep
@@ -93,11 +105,11 @@ export function ColoringBoard({ engine }: { engine: PaintEngine }) {
     } else {
       const s = fit()
       st.scale({ x: s, y: s })
-      st.position({ x: (box.w - PAGE_SIZE * s) / 2, y: (box.h - PAGE_SIZE * s) / 2 })
+      st.position({ x: (box.w - PAGE_SIZE * s) / 2, y: topInset + (box.h - topInset - PAGE_SIZE * s) / 2 })
       fitted.current = { w: box.w, h: box.h, scale: s }
     }
     st.batchDraw()
-  }, [box.w, box.h, hasStage, pageId, viewResetTick])
+  }, [box.w, box.h, hasStage, pageId, viewResetTick, topInset])
 
   useEffect(() => {
     viewport.stage = stageRef.current
@@ -156,6 +168,25 @@ export function ColoringBoard({ engine }: { engine: PaintEngine }) {
               shadowBlur={40}
               shadowOffsetY={10}
             />
+            {/* Guide lines to draw over: on the paper, under the paint (never saved). */}
+            {ghost && activeGuide && (
+              <Group scaleX={PAGE_SIZE / GUIDE_BOX} scaleY={PAGE_SIZE / GUIDE_BOX}>
+                {ghost.steps.slice(0, activeGuide.step + 1).map((st, i) =>
+                  st.paths.map((d, j) => (
+                    <Path
+                      key={`${i}-${j}`}
+                      data={d}
+                      stroke={i === activeGuide.step ? '#ff8a65' : '#9e9e9e'}
+                      opacity={i === activeGuide.step ? 0.55 : 0.3}
+                      strokeWidth={i === activeGuide.step ? 9 : 7}
+                      lineCap="round"
+                      lineJoin="round"
+                      dash={i === activeGuide.step ? [18, 16] : undefined}
+                    />
+                  )),
+                )}
+              </Group>
+            )}
           </Layer>
           <Layer ref={paintLayer} listening={false}>
             <KImage image={engine.paint} width={PAGE_SIZE} height={PAGE_SIZE} />
@@ -201,6 +232,7 @@ export function ColoringBoard({ engine }: { engine: PaintEngine }) {
           </Layer>
         </Stage>
       )}
+      <GuidePanel />
     </div>
   )
 }
