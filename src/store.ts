@@ -50,6 +50,9 @@ interface BoardState {
   settings: Settings
   settingsOpen: boolean
   galleryFilter: GalleryFilter
+  /** Imported book whose pages the gallery shows (a "folder"), or null. */
+  openBookId: string | null
+  setOpenBook: (id: string | null) => void
   tool: Tool
   /** Sticker with the transform handles (sticker tool only). */
   selectedSticker: string | null
@@ -107,6 +110,8 @@ export const useBoard = create<BoardState>()((set) => ({
   settings: loadSettings(),
   settingsOpen: false,
   galleryFilter: 'all',
+  openBookId: null,
+  setOpenBook: (openBookId) => set({ openBookId }),
   tool: 'pen',
   selectedSticker: null,
   color: paletteById(colorPrefs.paletteId).colors[1],
@@ -149,7 +154,7 @@ export const useBoard = create<BoardState>()((set) => ({
       return { settings }
     }),
   setSettingsOpen: (settingsOpen) => set({ settingsOpen }),
-  setGalleryFilter: (galleryFilter) => set({ galleryFilter }),
+  setGalleryFilter: (galleryFilter) => set({ galleryFilter, openBookId: null }),
   setHistory: (canUndo, canRedo) => set({ canUndo, canRedo }),
   resetView: () => set((s) => ({ viewResetTick: s.viewResetTick + 1 })),
   setThumb: (pageId, blob) =>
@@ -169,5 +174,11 @@ export const useBoard = create<BoardState>()((set) => ({
     }),
   books: [],
   importedPages: [],
-  setLibrary: (books, importedPages) => set({ books, importedPages }),
+  setLibrary: (books, importedPages) =>
+    set((s) => ({
+      books,
+      importedPages,
+      // Close a folder whose book was deleted.
+      openBookId: books.some((b) => b.id === s.openBookId) ? s.openBookId : null,
+    })),
 }))

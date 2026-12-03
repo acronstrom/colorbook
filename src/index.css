@@ -681,3 +681,64 @@ button {
   color: #c62828;
   font-weight: 700;
 }
+
+/* ---------- imported books as folders ---------- */
+.book-card .card-img {
+  position: relative;
+  overflow: visible;
+}
+/* two sheets of paper peeking out behind the cover */
+.book-card .card-img::before,
+.book-card .card-img::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: 16px;
+  background: #fff;
+  box-shadow: 0 2px 6px rgba(122, 92, 62, 0.18);
+  z-index: 0;
+}
+.book-card .card-img::before {
+  transform: rotate(-5deg) translate(-4px, 2px);
+}
+.book-card .card-img::after {
+  transform: rotate(3.5deg) translate(4px, 1px);
+}
+.book-card .card-img img {
+  position: relative;
+  z-index: 1;
+  border-radius: 16px;
+  box-shadow: 0 2px 6px rgba(122, 92, 62, 0.2);
+}
+.page-count {
+  position: absolute;
+  z-index: 2;
+  right: 8px;
+  bottom: 8px;
+  padding: 4px 10px;
+  border-radius: 12px;
+  background: rgba(74, 59, 47, 0.8);
+  color: #fff;
+  font-size: 15px;
+  font-weight: 700;
+}
+.folder-head {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin: -6px 0 20px;
+}
+.folder-head h2 {
+  margin: 0;
+  font-size: 26px;
+}
+.folder-back {
+  width: 56px;
+  height: 56px;
+  border-radius: 18px;
+  background: #fff;
+  box-shadow: 0 4px 0 #e6d8c8;
+  font-size: 28px;
+  font-weight: 800;
+  color: var(--ink);
+}

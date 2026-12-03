@@ -22,6 +22,8 @@ export async function loadLibrary() {
         id: r.id,
         title: own.length > 1 ? `${book.title} ${r.index + 1}` : book.title,
         category: 'bocker',
+        bookId: book.id,
+        pageNumber: r.index + 1,
         url: '', // full image is read from the database when the page is opened
         thumbUrl,
       })
