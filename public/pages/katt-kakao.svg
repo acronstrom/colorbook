@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="1000" viewBox="0 0 1000 1000" fill="none" stroke="#1d1d1d" stroke-width="9" stroke-linecap="round" stroke-linejoin="round">
+  <!-- ram -->
+  <rect x="30" y="30" width="940" height="940" rx="60"/>
+  <!-- sol -->
+  <circle cx="150" cy="150" r="60"/>
+  <path d="M150 78 V52 M150 222 V248 M78 150 H52 M222 150 H248 M99 99 L80 80 M201 99 L220 80 M99 201 L80 220 M201 201 L220 220"/>
+  <!-- moln -->
+  <path d="M770 220 C730 220 730 160 780 160 C790 115 870 115 880 155 C930 145 950 220 900 220 Z"/>
+  <!-- kulle -->
+  <path d="M30 900 Q500 860 970 900"/>
+  <!-- svans -->
+  <path d="M675 810 C860 820 900 640 810 600 C780 588 760 625 790 640 C840 670 820 770 700 762"/>
+  <!-- kropp -->
+  <path d="M372 520 C250 600 240 880 500 880 C760 880 750 600 628 520"/>
+  <!-- fötter -->
+  <ellipse cx="400" cy="855" rx="60" ry="28"/>
+  <ellipse cx="600" cy="855" rx="60" ry="28"/>
+  <!-- öron -->
+  <path d="M344 271 L330 130 L435 201"/>
+  <path d="M656 271 L670 130 L565 201"/>
+  <path d="M355 245 L345 165 L410 205 Z"/>
+  <path d="M645 245 L655 165 L590 205 Z"/>
+  <!-- huvud -->
+  <circle cx="500" cy="380" r="190"/>
+  <!-- ansikte -->
+  <circle cx="430" cy="390" r="20" fill="#1d1d1d" stroke="none"/>
+  <circle cx="570" cy="390" r="20" fill="#1d1d1d" stroke="none"/>
+  <circle cx="437" cy="383" r="6" fill="#fff" stroke="none"/>
+  <circle cx="577" cy="383" r="6" fill="#fff" stroke="none"/>
+  <path d="M488 425 L512 425 L500 438 Z" fill="#1d1d1d"/>
+  <path d="M500 438 Q492 460 474 452 M500 438 Q508 460 526 452"/>
+  <ellipse cx="395" cy="445" rx="30" ry="18"/>
+  <ellipse cx="605" cy="445" rx="30" ry="18"/>
+  <path d="M305 430 L245 418 M305 455 L247 466 M695 430 L755 418 M695 455 L753 466"/>
+  <!-- mugg -->
+  <path d="M575 650 C640 650 640 740 575 740"/>
+  <rect x="425" y="610" width="150" height="170" rx="22"/>
+  <path d="M500 735 C445 700 465 655 500 680 C535 655 555 700 500 735 Z"/>
+  <ellipse cx="455" cy="770" rx="30" ry="22"/>
+  <ellipse cx="545" cy="770" rx="30" ry="22"/>
+  <!-- hjärtan -->
+  <path d="M230 450 C195 425 210 395 230 412 C250 395 265 425 230 450 Z"/>
+  <path d="M790 450 C755 425 770 395 790 412 C810 395 825 425 790 450 Z"/>
+</svg>

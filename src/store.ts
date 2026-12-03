@@ -1,0 +1,78 @@
+import { create } from 'zustand'
+import type { Tool } from './engine/types'
+import { PAGES } from './pages'
+
+/** Brush diameters in page pixels (page is 2048 px). */
+export const BRUSH_SIZES = [16, 36, 72] as const
+
+export const PALETTE = [
+  '#F8BBD0', '#F48FB1', '#E57373', '#FF8A65', '#FFB74D', '#FFD54F',
+  '#FFF59D', '#DCE775', '#AED581', '#81C784', '#4DB6AC', '#80DEEA',
+  '#81D4FA', '#64B5F6', '#7986CB', '#B39DDB', '#CE93D8', '#F5E6D3',
+  '#D7B899', '#A1887F', '#6D4C41', '#BDBDBD', '#757575', '#333333',
+]
+
+/** 'all', 'mine' (started paintings) or a category id. */
+export type GalleryFilter = string
+
+interface BoardState {
+  view: 'gallery' | 'paint'
+  galleryFilter: GalleryFilter
+  tool: Tool
+  color: string
+  sizeIndex: number
+  insideLines: boolean
+  pageId: string
+  canUndo: boolean
+  canRedo: boolean
+  /** Bumped to ask the board to re-fit the page to the screen. */
+  viewResetTick: number
+  /** Object URLs of saved-painting thumbnails, by page id. */
+  thumbs: Record<string, string>
+  setTool: (tool: Tool) => void
+  setColor: (color: string) => void
+  setSizeIndex: (i: number) => void
+  toggleInsideLines: () => void
+  /** Open a page in the painter. */
+  openPage: (id: string) => void
+  showGallery: () => void
+  setGalleryFilter: (f: GalleryFilter) => void
+  setHistory: (canUndo: boolean, canRedo: boolean) => void
+  resetView: () => void
+  setThumb: (pageId: string, blob: Blob) => void
+}
+
+const LAST_PAGE_KEY = 'colorbook.lastPage'
+const lastPage = localStorage.getItem(LAST_PAGE_KEY)
+
+export const useBoard = create<BoardState>()((set) => ({
+  view: 'gallery',
+  galleryFilter: 'all',
+  tool: 'pen',
+  color: PALETTE[1],
+  sizeIndex: 1,
+  insideLines: true,
+  pageId: PAGES.some((p) => p.id === lastPage) ? lastPage! : PAGES[0].id,
+  canUndo: false,
+  canRedo: false,
+  viewResetTick: 0,
+  thumbs: {},
+  setTool: (tool) => set({ tool }),
+  setColor: (color) => set((s) => ({ color, tool: s.tool === 'eraser' ? 'pen' : s.tool })),
+  setSizeIndex: (sizeIndex) => set({ sizeIndex }),
+  toggleInsideLines: () => set((s) => ({ insideLines: !s.insideLines })),
+  openPage: (pageId) => {
+    localStorage.setItem(LAST_PAGE_KEY, pageId)
+    set({ pageId, view: 'paint' })
+  },
+  showGallery: () => set({ view: 'gallery' }),
+  setGalleryFilter: (galleryFilter) => set({ galleryFilter }),
+  setHistory: (canUndo, canRedo) => set({ canUndo, canRedo }),
+  resetView: () => set((s) => ({ viewResetTick: s.viewResetTick + 1 })),
+  setThumb: (pageId, blob) =>
+    set((s) => {
+      const old = s.thumbs[pageId]
+      if (old) URL.revokeObjectURL(old)
+      return { thumbs: { ...s.thumbs, [pageId]: URL.createObjectURL(blob) } }
+    }),
+}))

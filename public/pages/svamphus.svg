@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="1000" viewBox="0 0 1000 1000" fill="none" stroke="#1d1d1d" stroke-width="9" stroke-linecap="round" stroke-linejoin="round">
+  <!-- ram -->
+  <rect x="30" y="30" width="940" height="940" rx="60"/>
+  <!-- sol -->
+  <circle cx="150" cy="150" r="60"/>
+  <path d="M150 78 V52 M150 222 V248 M78 150 H52 M222 150 H248 M99 99 L80 80 M201 99 L220 80 M99 201 L80 220 M201 201 L220 220"/>
+  <!-- moln -->
+  <path d="M770 220 C730 220 730 160 780 160 C790 115 870 115 880 155 C930 145 950 220 900 220 Z"/>
+  <!-- mark -->
+  <path d="M30 820 Q500 770 970 820"/>
+  <!-- hatt -->
+  <path d="M190 470 C190 160 810 160 810 470 Z"/>
+  <circle cx="330" cy="360" r="48"/>
+  <circle cx="500" cy="265" r="56"/>
+  <circle cx="670" cy="360" r="44"/>
+  <circle cx="480" cy="410" r="30"/>
+  <!-- fot -->
+  <path d="M340 470 C325 600 315 700 305 800"/>
+  <path d="M660 470 C675 600 685 700 695 800"/>
+  <!-- dörr -->
+  <path d="M440 795 L440 670 C440 610 560 610 560 670 L560 795"/>
+  <circle cx="540" cy="730" r="9" fill="#1d1d1d"/>
+  <!-- fönster -->
+  <circle cx="400" cy="560" r="42"/>
+  <path d="M358 560 H442 M400 518 V602"/>
+  <circle cx="600" cy="560" r="42"/>
+  <path d="M558 560 H642 M600 518 V602"/>
+  <!-- stenar -->
+  <ellipse cx="500" cy="840" rx="40" ry="14"/>
+  <ellipse cx="480" cy="885" rx="44" ry="15"/>
+  <ellipse cx="510" cy="932" rx="48" ry="16"/>
+  <!-- blommor -->
+  <path d="M150 926 V955 M850 926 V955"/>
+  <g>
+    <circle cx="150" cy="862" r="20"/><circle cx="176.6" cy="881.3" r="20"/><circle cx="166.5" cy="912.7" r="20"/>
+    <circle cx="133.5" cy="912.7" r="20"/><circle cx="123.4" cy="881.3" r="20"/><circle cx="150" cy="890" r="16"/>
+  </g>
+  <g>
+    <circle cx="850" cy="862" r="20"/><circle cx="876.6" cy="881.3" r="20"/><circle cx="866.5" cy="912.7" r="20"/>
+    <circle cx="833.5" cy="912.7" r="20"/><circle cx="823.4" cy="881.3" r="20"/><circle cx="850" cy="890" r="16"/>
+  </g>
+</svg>

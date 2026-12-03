@@ -1,0 +1,46 @@
+# Målarbok
+
+Målarbilder för barn, byggd för iPad + Apple Pencil.
+
+## Kom igång
+
+```bash
+npm install
+npm run dev
+```
+
+Öppna adressen under **Network** (t.ex. `https://192.168.0.x:5173`) i Safari på iPaden.
+Godkänn det självsignerade certifikatet en gång. Tips: *Dela → Lägg till på hemskärmen* ger helskärm.
+
+## Installera som app (PWA)
+
+Appen är en PWA: den fungerar offline (alla målarbilder cachas) och kan läggas på hemskärmen.
+
+- `npm run dev` kör **utan** service worker – bra för utveckling.
+- För att testa offline/installation: `npm run build && npm run preview` (HTTPS, nås från iPaden via Network-adressen).
+- **Obs iPad:** Safari registrerar bara service workers på sidor med ett *betrott* certifikat. Det självsignerade
+  dev-certifikatet räcker för att måla, men inte för offline-läge. För riktig installation: lägg `dist/` på en
+  HTTPS-värd (t.ex. Netlify, Vercel, Cloudflare Pages eller GitHub Pages), öppna i Safari → *Dela → Lägg till på hemskärmen*.
+- Nya versioner installeras automatiskt, men bara när barnet är i galleriet och målningen är sparad –
+  appen laddas aldrig om mitt i en målning (`src/pwa/usePwaUpdate.ts`).
+
+## Struktur
+
+| Fil | Ansvar |
+|---|---|
+| `src/engine/regions.ts` | Delar upp linjebilden i slutna ytor (för fyllning och "innanför linjerna") |
+| `src/engine/PaintEngine.ts` | Bitmaps, penseldrag (perfect-freehand), fyllning, ångra/gör om, export |
+| `src/input/attachInput.ts` | Pencil/touch/mus: tryck, coalesced events, handflatsfilter, nyp-zoom, panorering |
+| `src/ui/ColoringBoard.tsx` | Konva-scenen: papper → färg → aktivt drag → linjer → hover-förhandsvisning |
+| `src/ui/Gallery.tsx` | Startsidan: kategorier, "Mina" (påbörjade) och bildkort med miniatyr |
+| `src/ui/Toolbar.tsx` | Verktyg, färger, storlekar, hem-knapp, spara |
+| `src/pwa/usePwaUpdate.ts` | Service worker-registrering och säker uppdatering |
+| `src/storage/` | Autosparning med Dexie (IndexedDB): färglagret som PNG + miniatyr per bild |
+| `public/pages/*.svg` | Målarbilderna (svarta linjer, `fill="none"`, viewBox 1000×1000) |
+
+## Lägga till en målarbild
+
+1. Lägg en SVG (eller PNG) i `public/pages/` – mörka linjer på vit eller transparent bakgrund, 1000×1000.
+   Bilden läses som "bläck": mörkt = linje, vitt = papper. Vita fyllningar fungerar alltså för att
+   lägga former framför varandra (se `raket.svg`). Linjerna måste vara slutna för att fyllning ska stanna.
+2. Lägg till den i `PAGES` i `src/pages.ts` med en kategori (`CATEGORIES` i samma fil).
