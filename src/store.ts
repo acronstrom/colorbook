@@ -12,11 +12,31 @@ export const PALETTE = [
   '#D7B899', '#A1887F', '#6D4C41', '#BDBDBD', '#757575', '#333333',
 ]
 
+/** Parent settings, kept on the device. */
+export interface Settings {
+  /** Pencil prediction look-ahead in ms (0 = off). */
+  predictionMs: number
+  showPerf: boolean
+}
+
+const SETTINGS_KEY = 'colorbook.settings'
+const DEFAULT_SETTINGS: Settings = { predictionMs: 18, showPerf: false }
+
+function loadSettings(): Settings {
+  try {
+    return { ...DEFAULT_SETTINGS, ...JSON.parse(localStorage.getItem(SETTINGS_KEY) ?? '{}') }
+  } catch {
+    return DEFAULT_SETTINGS
+  }
+}
+
 /** 'all', 'mine' (started paintings) or a category id. */
 export type GalleryFilter = string
 
 interface BoardState {
   view: 'gallery' | 'paint'
+  settings: Settings
+  settingsOpen: boolean
   galleryFilter: GalleryFilter
   tool: Tool
   color: string
@@ -36,6 +56,8 @@ interface BoardState {
   /** Open a page in the painter. */
   openPage: (id: string) => void
   showGallery: () => void
+  updateSettings: (patch: Partial<Settings>) => void
+  setSettingsOpen: (open: boolean) => void
   setGalleryFilter: (f: GalleryFilter) => void
   setHistory: (canUndo: boolean, canRedo: boolean) => void
   resetView: () => void
@@ -47,6 +69,8 @@ const lastPage = localStorage.getItem(LAST_PAGE_KEY)
 
 export const useBoard = create<BoardState>()((set) => ({
   view: 'gallery',
+  settings: loadSettings(),
+  settingsOpen: false,
   galleryFilter: 'all',
   tool: 'pen',
   color: PALETTE[1],
@@ -66,6 +90,13 @@ export const useBoard = create<BoardState>()((set) => ({
     set({ pageId, view: 'paint' })
   },
   showGallery: () => set({ view: 'gallery' }),
+  updateSettings: (patch) =>
+    set((s) => {
+      const settings = { ...s.settings, ...patch }
+      localStorage.setItem(SETTINGS_KEY, JSON.stringify(settings))
+      return { settings }
+    }),
+  setSettingsOpen: (settingsOpen) => set({ settingsOpen }),
   setGalleryFilter: (galleryFilter) => set({ galleryFilter }),
   setHistory: (canUndo, canRedo) => set({ canUndo, canRedo }),
   resetView: () => set((s) => ({ viewResetTick: s.viewResetTick + 1 })),

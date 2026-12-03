@@ -6,9 +6,16 @@ import { useBoard } from './store'
 import { ColoringBoard } from './ui/ColoringBoard'
 import { Gallery } from './ui/Gallery'
 import { PerfHud } from './ui/PerfHud'
+import { SettingsSheet } from './ui/SettingsSheet'
 import { BottomBar, TopBar } from './ui/Toolbar'
 
-const showPerf = new URLSearchParams(location.search).has('perf')
+// URL overrides (handy on a laptop); on the iPad use the parent settings instead.
+const params = new URLSearchParams(location.search)
+const perfParam = params.has('perf')
+/** ?predict=0 turns pencil prediction off, ?predict=30 looks 30 ms ahead. */
+const predictParam = params.get('predict')
+const predictOverride =
+  predictParam !== null && Number.isFinite(Number(predictParam)) ? Number(predictParam) : null
 
 export default function App() {
   const [engine] = useState(() => new PaintEngine())
@@ -16,8 +23,18 @@ export default function App() {
   const pageId = useBoard((s) => s.pageId)
   const view = useBoard((s) => s.view)
   const showGallery = useBoard((s) => s.showGallery)
+  const settings = useBoard((s) => s.settings)
+  const showPerf = perfParam || settings.showPerf
+
+  useEffect(() => {
+    engine.setPredictionMs(predictOverride ?? settings.predictionMs)
+  }, [engine, settings.predictionMs])
 
   useEffect(() => persistence.start(), [persistence])
+  // Debug handle for automated checks (only with ?perf).
+  useEffect(() => {
+    if (perfParam) (window as unknown as { __engine: PaintEngine }).__engine = engine
+  }, [engine])
   // Saves the previous page first, then opens this one with its saved painting.
   // Also runs while the gallery shows, so the last page is preloaded.
   useEffect(() => {
@@ -33,7 +50,14 @@ export default function App() {
     showGallery()
   }
 
-  if (view === 'gallery') return <Gallery />
+  if (view === 'gallery') {
+    return (
+      <>
+        <Gallery />
+        <SettingsSheet predictOverride={predictOverride} />
+      </>
+    )
+  }
 
   return (
     <div className="app">

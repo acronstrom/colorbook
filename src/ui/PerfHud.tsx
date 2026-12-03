@@ -8,10 +8,12 @@ export function PerfHud({ engine }: { engine: PaintEngine }) {
     const id = setInterval(() => tick((n) => n + 1), 400)
     return () => clearInterval(id)
   }, [])
-  const { renderMs, fps, pointsPerSec } = engine.stats
+  const { renderMs, fps, pointsPerSec, predictedPx } = engine.stats
   return (
     <div className="perf-hud">
-      render {renderMs.toFixed(2)} ms · {fps} fps · {pointsPerSec} punkter/s · dpr {window.devicePixelRatio}
+      render {renderMs.toFixed(2)} ms · {fps} fps · {pointsPerSec} punkter/s · förutsägelse{' '}
+      {engine.predictionMs ? `${engine.predictionMs} ms / ${predictedPx} px` : 'av'} · dpr{' '}
+      {window.devicePixelRatio}
     </div>
   )
 }

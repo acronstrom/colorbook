@@ -115,13 +115,19 @@ export function attachInput(el: HTMLElement, stage: Konva.Stage, engine: PaintEn
     strokeRect = r
     drawingIsTouch = e.pointerType === 'touch'
     cb.onHover(null)
-    engine.beginStroke(p.x, p.y, pressureOf(e), {
-      tool: st.tool,
-      color: st.color,
-      size: BRUSH_SIZES[st.sizeIndex],
-      insideLines: st.insideLines,
-      pointerType: e.pointerType,
-    })
+    engine.beginStroke(
+      p.x,
+      p.y,
+      pressureOf(e),
+      {
+        tool: st.tool,
+        color: st.color,
+        size: BRUSH_SIZES[st.sizeIndex],
+        insideLines: st.insideLines,
+        pointerType: e.pointerType,
+      },
+      e.timeStamp,
+    )
   }
 
   const onMove = (e: PointerEvent) => {
@@ -145,11 +151,14 @@ export function attachInput(el: HTMLElement, stage: Konva.Stage, engine: PaintEn
       // Apple Pencil reports up to 240 Hz; coalesced events give us every sample.
       const coalesced = e.getCoalescedEvents?.() ?? []
       const events = coalesced.length > 0 ? coalesced : [e]
+      const toSample = (ev: PointerEvent) => {
+        const p = toPage(local(ev, r))
+        return [p.x, p.y, pressureOf(ev)]
+      }
       engine.addPoints(
-        events.map((ev) => {
-          const p = toPage(local(ev, r))
-          return [p.x, p.y, pressureOf(ev)]
-        }),
+        events.map(toSample),
+        events.map((ev) => ev.timeStamp),
+        (e.getPredictedEvents?.() ?? []).map(toSample),
       )
       return
     }
