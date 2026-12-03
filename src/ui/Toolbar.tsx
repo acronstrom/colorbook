@@ -31,6 +31,9 @@ const TOOLS: { id: Tool; label: string; icon: (color: string) => ReactNode }[] =
   { id: 'sticker', label: 'Klistermärken', icon: () => <StickerIcon /> },
 ]
 
+/** On-screen dot for each brush size (px). */
+const SIZE_DOTS = [4, 8, 17, 26]
+
 /** Drop a sticker in the middle of what's on screen, ~100 px big whatever the zoom. */
 function placeSticker(engine: PaintEngine, emoji: string) {
   const { x, y, scale } = visiblePageCenter()
@@ -213,7 +216,7 @@ export function BottomBar({ engine }: { engine: PaintEngine }) {
                 onClick={() => setSizeIndex(i)}
                 aria-label={`Storlek ${i + 1}`}
               >
-                <span style={{ width: 8 + i * 9, height: 8 + i * 9, background: color }} />
+                <span style={{ width: SIZE_DOTS[i], height: SIZE_DOTS[i], background: color }} />
               </button>
             ))}
           </div>

@@ -4,7 +4,7 @@ import { PAGES, isKnownPage, newFreePageId, type Page } from './pages'
 import { PALETTES, paletteById } from './palettes'
 
 /** Brush diameters in page pixels (page is 2048 px). */
-export const BRUSH_SIZES = [16, 36, 72] as const
+export const BRUSH_SIZES = [6, 16, 36, 72] as const
 
 
 const COLORS_KEY = 'colorbook.colors'
@@ -132,7 +132,7 @@ export const useBoard = create<BoardState>()((set) => ({
   color: paletteById(colorPrefs.paletteId).colors[1],
   paletteId: colorPrefs.paletteId,
   customColor: colorPrefs.customColor,
-  sizeIndex: 1,
+  sizeIndex: 2, // 36 px
   insideLines: true,
   pageId: isKnownPage(lastPage) ? lastPage : PAGES[0].id,
   canUndo: false,
