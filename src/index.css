@@ -624,6 +624,182 @@ button {
   color: #26c6da;
 }
 
+/* ---------- "learn to draw" guides ---------- */
+.section-title {
+  margin: 8px 0 14px;
+  font-size: 24px;
+}
+.grid.guides {
+  grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+  margin-bottom: 28px;
+}
+.guide-card {
+  background: #fff3e0;
+}
+.guide-card .card-img svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+  padding: 8%;
+}
+.board {
+  position: relative;
+}
+.guide-panel {
+  position: absolute;
+  z-index: 3;
+  top: 12px;
+  left: 12px;
+  width: 250px;
+  padding: 12px;
+  border-radius: 22px;
+  background: rgba(255, 251, 245, 0.97);
+  box-shadow: 0 6px 20px rgba(122, 92, 62, 0.25);
+  touch-action: manipulation;
+}
+.guide-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 20px;
+}
+.guide-head-btns {
+  display: flex;
+  gap: 6px;
+}
+.guide-head-btns button {
+  width: 40px;
+  height: 40px;
+  border-radius: 12px;
+  background: #f3e9dc;
+  color: var(--ink);
+  font-size: 18px;
+  font-weight: 800;
+}
+.guide-pic {
+  margin: 8px 0;
+  border-radius: 14px;
+  background: #fff;
+  aspect-ratio: 1;
+  box-shadow: inset 0 0 0 2px #f3e9dc;
+}
+.guide-pic svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+  padding: 6%;
+}
+.guide-new {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  animation: guide-draw 1.4s ease-out 0.15s forwards;
+}
+@keyframes guide-draw {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+.guide-say {
+  margin: 0 0 10px;
+  font-size: 17px;
+  font-weight: 600;
+  line-height: 1.3;
+}
+.guide-say small {
+  display: block;
+  font-size: 13px;
+  font-weight: 700;
+  opacity: 0.6;
+}
+.guide-nav {
+  display: grid;
+  grid-template-columns: 56px 1fr;
+  gap: 8px;
+}
+.guide-nav button {
+  min-height: 52px;
+  border-radius: 16px;
+  font-size: 18px;
+  font-weight: 800;
+  color: var(--ink);
+  background: #f3e9dc;
+  box-shadow: 0 4px 0 #e6d8c8;
+}
+.guide-nav button:disabled {
+  opacity: 0.35;
+}
+.guide-nav .guide-next {
+  background: #ffccbc;
+  box-shadow: 0 4px 0 #ffab91;
+}
+.guide-nav .guide-done {
+  background: #c8e6c9;
+  box-shadow: 0 4px 0 #a5d6a7;
+}
+.guide-head strong {
+  white-space: nowrap;
+}
+.guide-head-btns button.on {
+  background: #ffccbc;
+}
+.guide-mini {
+  position: absolute;
+  z-index: 3;
+  top: 12px;
+  left: 12px;
+  height: 56px;
+  padding: 0 16px 0 10px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  border-radius: 28px;
+  background: #fff3e0;
+  box-shadow: 0 4px 0 #f1d3a8, 0 6px 12px rgba(122, 92, 62, 0.2);
+  font-size: 18px;
+  font-weight: 800;
+  color: var(--ink);
+}
+.guide-mini-emoji {
+  font-size: 30px;
+}
+/* Portrait: a low strip along the top (height = GUIDE_STRIP_H in ColoringBoard). */
+@media (orientation: portrait) {
+  .guide-panel {
+    right: 12px;
+    width: auto;
+    max-width: 620px;
+    height: 166px;
+    display: grid;
+    grid-template-columns: 142px 1fr;
+    grid-template-rows: auto 1fr;
+    column-gap: 14px;
+    padding: 10px 12px;
+  }
+  .guide-head {
+    grid-column: 2;
+    grid-row: 1;
+  }
+  .guide-pic {
+    grid-column: 1;
+    grid-row: 1 / span 2;
+    margin: 0;
+  }
+  .guide-body {
+    grid-column: 2;
+    grid-row: 2;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+  .guide-say {
+    margin: 2px 0 6px;
+    font-size: 16px;
+  }
+  .guide-nav button {
+    min-height: 46px;
+  }
+}
+
 /* delete button on free drawings + confirmation */
 .card-wrap {
   position: relative;

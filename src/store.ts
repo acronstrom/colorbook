@@ -1,6 +1,6 @@
 import { create } from 'zustand'
 import type { Tool } from './engine/types'
-import { PAGES, isKnownPage, type Page } from './pages'
+import { PAGES, isKnownPage, newFreePageId, type Page } from './pages'
 import { PALETTES, paletteById } from './palettes'
 
 /** Brush diameters in page pixels (page is 2048 px). */
@@ -84,6 +84,18 @@ interface BoardState {
   toggleInsideLines: () => void
   /** Open a page in the painter. */
   openPage: (id: string) => void
+  /** Drawing guide shown over a blank paper (null = none). */
+  guide: { id: string; step: number } | null
+  /** Show the guide's lines faintly on the paper, to draw over. */
+  guideGhost: boolean
+  /** Guide panel shrunk to a small button. */
+  guideSmall: boolean
+  setGuideSmall: (small: boolean) => void
+  /** Open a new blank paper with this guide. */
+  startGuide: (guideId: string) => void
+  setGuideStep: (step: number) => void
+  closeGuide: () => void
+  setGuideGhost: (on: boolean) => void
   showGallery: () => void
   updateSettings: (patch: Partial<Settings>) => void
   setSettingsOpen: (open: boolean) => void
@@ -149,8 +161,20 @@ export const useBoard = create<BoardState>()((set) => ({
   toggleInsideLines: () => set((s) => ({ insideLines: !s.insideLines })),
   openPage: (pageId) => {
     localStorage.setItem(LAST_PAGE_KEY, pageId)
-    set({ pageId, view: 'paint', selectedSticker: null })
+    set({ pageId, view: 'paint', selectedSticker: null, guide: null })
   },
+  guide: null,
+  guideGhost: true,
+  guideSmall: false,
+  setGuideSmall: (guideSmall) => set({ guideSmall }),
+  startGuide: (guideId) => {
+    const pageId = newFreePageId()
+    localStorage.setItem(LAST_PAGE_KEY, pageId)
+    set({ pageId, view: 'paint', selectedSticker: null, guide: { id: guideId, step: 0 }, guideSmall: false })
+  },
+  setGuideStep: (step) => set((s) => (s.guide ? { guide: { ...s.guide, step } } : {})),
+  closeGuide: () => set({ guide: null }),
+  setGuideGhost: (guideGhost) => set({ guideGhost }),
   showGallery: () => set({ view: 'gallery' }),
   updateSettings: (patch) =>
     set((s) => {
