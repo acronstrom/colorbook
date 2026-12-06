@@ -886,6 +886,22 @@ button {
 .import-status {
   margin-top: 10px;
 }
+.find-more {
+  display: grid;
+  place-items: center;
+  min-height: 52px;
+  margin-top: 12px;
+  border-radius: 16px;
+  background: #e3f2fd;
+  box-shadow: 0 4px 0 #bbdefb;
+  color: inherit;
+  font-size: 17px;
+  font-weight: 700;
+  text-decoration: none;
+}
+.find-more + .hint {
+  margin-top: 8px;
+}
 .book-list {
   list-style: none;
   margin: 12px 0 0;
