@@ -3,6 +3,9 @@ import { importFiles } from '../storage/importBook'
 import { deleteBook, renameBook } from '../storage/library'
 import { useBoard } from '../store'
 
+/** Free coloring pages to download for personal use, then import here. */
+const FIND_MORE_URL = 'https://www.supercoloring.com/sv/section/coloring'
+
 /** Parent settings: import coloring books (PDF / pictures) and remove them again. */
 export function BooksSection() {
   const books = useBoard((s) => s.books)
@@ -71,6 +74,13 @@ export function BooksSection() {
         />
       </label>
       {status && <p className="hint import-status">{status}</p>}
+      <a className="find-more" href={FIND_MORE_URL} target="_blank" rel="noopener noreferrer">
+        🔎 Hitta fler målarbilder
+      </a>
+      <p className="hint">
+        Öppnar supercoloring.com i Safari. Ladda ner en bild eller PDF där, kom tillbaka och tryck
+        på <strong>Importera</strong> ovan.
+      </p>
       {books.length > 0 && (
         <ul className="book-list">
           {books.map((b) => (

@@ -37,6 +37,10 @@ målarbild (gråskala, vita marginaler beskurna) och hamnar under **📚 Mina b�
 Sidorna sparas bara i enhetens IndexedDB — de laddas aldrig upp och hamnar inte i repot, så
 köpta målarböcker kan användas utan att spridas. pdf.js laddas bara när man importerar.
 
+Knappen **🔎 Hitta fler målarbilder** öppnar supercoloring.com i Safari. Där kan man ladda ner
+gratis målarbilder för privat bruk och sedan importera dem på samma sätt. Appen hämtar aldrig
+bilder därifrån själv.
+
 ## Struktur
 
 | Fil | Ansvar |
