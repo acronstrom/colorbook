@@ -124,6 +124,10 @@ export interface LibraryBook {
   pageCount: number
 }
 
+/** Picking a colour with a tool that has none (eraser, blend, stickers) switches to the pen. */
+const toolForColor = (tool: Tool): Tool =>
+  tool === 'eraser' || tool === 'blend' || tool === 'sticker' ? 'pen' : tool
+
 const LAST_PAGE_KEY = 'colorbook.lastPage'
 const lastPage = localStorage.getItem(LAST_PAGE_KEY)
 
@@ -153,7 +157,7 @@ export const useBoard = create<BoardState>()((set) => ({
   setTool: (tool) => set((s) => ({ tool, selectedSticker: tool === 'sticker' ? s.selectedSticker : null })),
   selectSticker: (selectedSticker) => set({ selectedSticker }),
   setColor: (color) =>
-    set((s) => ({ color, tool: s.tool === 'eraser' || s.tool === 'sticker' ? 'pen' : s.tool })),
+    set((s) => ({ color, tool: toolForColor(s.tool) })),
   setPalette: (paletteId) =>
     set((s) => {
       saveColorPrefs({ paletteId, customColor: s.customColor })
@@ -162,7 +166,7 @@ export const useBoard = create<BoardState>()((set) => ({
   setCustomColor: (customColor) =>
     set((s) => {
       saveColorPrefs({ paletteId: s.paletteId, customColor })
-      return { customColor, color: customColor, tool: s.tool === 'eraser' || s.tool === 'sticker' ? 'pen' : s.tool }
+      return { customColor, color: customColor, tool: toolForColor(s.tool) }
     }),
   setSizeIndex: (sizeIndex) => set({ sizeIndex }),
   toggleInsideLines: () => set((s) => ({ insideLines: !s.insideLines })),

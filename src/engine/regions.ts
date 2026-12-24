@@ -25,6 +25,8 @@ export interface RegionMask {
   y: number
   /** Alpha mask (opaque = inside region), positioned at (x, y) on the page. */
   canvas: HTMLCanvasElement
+  /** The same mask for per-pixel work: one byte per canvas pixel, 0 = outside. */
+  bits: Uint8Array
 }
 
 export function buildRegionMap(img: ImageData): RegionMap {
@@ -125,5 +127,5 @@ export function buildRegionMask(map: RegionMap, id: number, grow = 4): RegionMas
   const img = ctx.createImageData(w, h)
   for (let i = 0; i < m.length; i++) if (m[i]) img.data[i * 4 + 3] = 255
   ctx.putImageData(img, 0, 0)
-  return { id, x: x0, y: y0, canvas }
+  return { id, x: x0, y: y0, canvas, bits: m }
 }

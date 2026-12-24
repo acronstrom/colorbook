@@ -502,6 +502,7 @@ button {
 
 .c-pen { --face: #fff3e0; --edge: #f1d3a8; }
 .c-crayon { --face: #fce4ec; --edge: #f1bccd; }
+.c-blend { --face: #f1f8e9; --edge: #cfe3b4; }
 .c-fill { --face: #e3f2fd; --edge: #b6d9f5; }
 .c-eraser { --face: #f3e5f5; --edge: #dcbde3; }
 .c-sticker { --face: #fff8d6; --edge: #f0dc93; }
@@ -546,7 +547,7 @@ button {
 
 /* Portrait (and narrow screens): colours get their own row above the tools,
    wrapping so every colour is visible without sideways scrolling. */
-@media (orientation: portrait), (max-width: 900px) {
+@media (orientation: portrait), (max-width: 1100px) {
   .bar.bottom {
     justify-content: center;
     row-gap: 10px;

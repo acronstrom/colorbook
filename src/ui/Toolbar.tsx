@@ -6,6 +6,7 @@ import { pageById } from '../pages'
 import { BRUSH_SIZES, useBoard } from '../store'
 import { ColorPalette } from './ColorPalette'
 import {
+  BlendIcon,
   BrushIcon,
   ChevronIcon,
   CrayonIcon,
@@ -29,6 +30,7 @@ const TOOLS: { id: Tool; label: string; icon: (color: string) => ReactNode }[] =
   { id: 'pen', label: 'Pensel', icon: (c) => <BrushIcon color={c} /> },
   { id: 'crayon', label: 'Krita', icon: (c) => <CrayonIcon color={c} /> },
   { id: 'magic', label: 'Magiska penslar', icon: () => <MagicIcon /> },
+  { id: 'blend', label: 'Blanda färger', icon: () => <BlendIcon /> },
   { id: 'fill', label: 'Fyll', icon: (c) => <FillIcon color={c} /> },
   { id: 'eraser', label: 'Sudd', icon: () => <EraserIcon /> },
   { id: 'sticker', label: 'Klistermärken', icon: () => <StickerIcon /> },

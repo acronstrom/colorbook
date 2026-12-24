@@ -1,6 +1,7 @@
 import Konva from 'konva'
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { Circle, Group, Image as KImage, Layer, Line, Path, Rect, Shape, Stage } from 'react-konva'
+import { blendDiameter } from '../engine/blend'
 import type { PaintEngine } from '../engine/PaintEngine'
 import { PAGE_SIZE } from '../engine/regions'
 import { GUIDE_BOX, guideById } from '../guides'
@@ -130,14 +131,16 @@ export function ColoringBoard({ engine }: { engine: PaintEngine }) {
         if (!p || tool === 'fill' || tool === 'sticker') {
           c.visible(false)
         } else {
-          const r = (BRUSH_SIZES[sizeIndex] / 2) * (tool === 'eraser' ? 1.4 : 1)
+          const size = BRUSH_SIZES[sizeIndex]
+          const r = (tool === 'blend' ? blendDiameter(size) : tool === 'eraser' ? size * 1.4 : size) / 2
+          const colorless = tool === 'eraser' || tool === 'blend'
           c.setAttrs({
             x: p.x,
             y: p.y,
             radius: r,
             visible: true,
-            fill: tool === 'eraser' ? 'rgba(255,255,255,0.6)' : color,
-            opacity: tool === 'eraser' ? 1 : 0.55,
+            fill: tool === 'blend' ? 'rgba(255,255,255,0.25)' : tool === 'eraser' ? 'rgba(255,255,255,0.6)' : color,
+            opacity: colorless ? 1 : 0.55,
           })
         }
         uiLayer.current?.batchDraw()
