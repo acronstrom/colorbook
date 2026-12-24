@@ -101,6 +101,72 @@ export const GUIDES: Guide[] = [
     ],
   },
   {
+    id: 'bulldog',
+    title: 'Bulldog',
+    emoji: '🦴',
+    steps: [
+      {
+        say: 'Rita ett brett huvud – smalare upptill och med stora runda kinder nertill.',
+        paths: [
+          'M390 200 Q500 180 610 200 C690 215 715 280 712 340 C775 390 770 520 680 548 Q500 590 320 548 C230 520 225 390 288 340 C285 280 310 215 390 200 Z',
+        ],
+      },
+      {
+        say: 'Rita två stora öron som står rakt upp, med ett mindre öra inuti.',
+        paths: [
+          'M296 277 C250 205 236 105 276 74 C320 62 372 130 390 200',
+          'M704 277 C750 205 764 105 724 74 C680 62 628 130 610 200',
+          'M316 238 C288 190 276 135 292 116 C314 116 340 165 350 213',
+          'M684 238 C712 190 724 135 708 116 C686 116 660 165 650 213',
+        ],
+      },
+      {
+        say: 'Rita ögon och en stor, bred nos.',
+        paths: [dot(400, 318), dot(600, 318), 'M438 372 Q500 336 562 372 Q556 424 500 428 Q444 424 438 372 Z'],
+      },
+      {
+        say: 'Rita ett stort leende, två tänder som sticker upp och en tunga.',
+        paths: [
+          'M500 428 L500 456',
+          'M500 456 C470 520 345 535 312 430',
+          'M500 456 C530 520 655 535 688 430',
+          'M378 500 L394 460 L418 505',
+          'M622 500 L606 460 L582 505',
+          'M471 488 C462 556 538 556 529 488',
+        ],
+      },
+      {
+        say: 'Rita rynkor i pannan och glada skrattgropar.',
+        paths: [
+          'M440 256 Q470 236 500 256 Q530 236 560 256',
+          'M460 298 Q480 282 500 298 Q520 282 540 298',
+          'M292 440 Q308 420 332 424',
+          'M708 440 Q692 420 668 424',
+        ],
+      },
+      {
+        say: 'Rita en bred kropp.',
+        paths: ['M300 541 C215 590 200 710 245 800', 'M700 541 C785 590 800 710 755 800'],
+      },
+      {
+        say: 'Rita korta, kraftiga ben med stora tassar.',
+        paths: [
+          'M245 800 L245 846 C205 852 205 900 245 900 L365 900 C402 900 402 852 368 846 L372 745',
+          'M755 800 L755 846 C795 852 795 900 755 900 L635 900 C598 900 598 852 632 846 L628 745',
+          'M370 805 Q500 850 630 805',
+          'M282 900 L282 876',
+          'M326 900 L326 876',
+          'M674 900 L674 876',
+          'M718 900 L718 876',
+        ],
+      },
+      {
+        say: 'Rita ett halsband med en bricka. Vov!',
+        paths: ['M254 580 Q500 690 746 580', circle(500, 661, 26)],
+      },
+    ],
+  },
+  {
     id: 'kanin',
     title: 'Kanin',
     emoji: '🐰',
