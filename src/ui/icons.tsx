@@ -163,6 +163,17 @@ export function FillIcon({ color }: { color: string }) {
   )
 }
 
+/** Blend: a yellow and a blue drop melting together into green. */
+export function BlendIcon() {
+  return (
+    <Icon>
+      <circle cx="17" cy="24" r="13" fill="#FFEB3B" />
+      <circle cx="31" cy="24" r="13" fill="#42A5F5" />
+      <path d="M24 13.05 A13 13 0 0 1 24 34.95 A13 13 0 0 1 24 13.05 Z" fill="#66BB6A" />
+    </Icon>
+  )
+}
+
 export function EraserIcon() {
   return (
     <Icon>

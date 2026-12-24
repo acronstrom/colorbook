@@ -1,4 +1,5 @@
 import { getStroke, type StrokeOptions } from 'perfect-freehand'
+import { Blender, blendDiameter } from './blend'
 import {
   PAGE_SIZE,
   buildRegionMap,
@@ -49,6 +50,8 @@ interface ActiveStroke {
   /** Stamp brushes: distance left to the next stamp, and the last point walked. */
   toNext: number
   stampIdx: number
+  /** Blend tool: the page's pixels, one brush per side, and the next point to visit. */
+  blend: { page: ImageData; brushes: Blender[]; idx: number } | null
 }
 
 /** Public view of the active stroke, for the renderer. */
@@ -154,6 +157,7 @@ function strokeOptions(style: StrokeStyle, last: boolean): StrokeOptions {
   switch (style.tool) {
     case 'pen':
     case 'magic':
+    case 'blend': // never outlined: see drawBlend
       return { size: style.size, thinning: style.pointerType === 'pen' ? 0.5 : 0, smoothing: 0.5, streamline: 0.12, simulatePressure: false, last }
     case 'crayon':
       return { size: style.size, thinning: 0.15, smoothing: 0.5, streamline: 0.12, simulatePressure: false, last }
@@ -298,6 +302,7 @@ export class PaintEngine {
     this.snapshotCtx.drawImage(this.paint, 0, 0)
     const masked = style.insideLines && style.tool !== 'eraser'
     const mask = masked ? this.maskAt(x, y) : null
+    const mask2 = masked && style.mirror ? this.maskAt(PAGE_SIZE - x, y) : null
     this.stroke = {
       style,
       points: [[x, y, pressure]],
@@ -306,13 +311,14 @@ export class PaintEngine {
       mask,
       tailStart: 0,
       dirty: null,
-      immediate: style.tool === 'magic' || style.mirror,
-      mask2: masked && style.mirror ? this.maskAt(PAGE_SIZE - x, y) : null,
+      immediate: style.tool === 'magic' || style.tool === 'blend' || style.mirror,
+      mask2,
       hue0: Math.random() * 360,
       length: 0,
       lenIdx: 0,
       toNext: 0,
       stampIdx: 0,
+      blend: style.tool === 'blend' ? this.startBlend(style, mask, mask2) : null,
     }
     this.strokeStartTime = performance.now()
     this.frameCount = 0
@@ -350,7 +356,7 @@ export class PaintEngine {
 
     const d = s.dirty
     if (d) {
-      if (s.style.tool !== 'eraser') {
+      if (!drawsOnPaint(s)) {
         if (s.style.tool === 'crayon') this.applyGrain(d)
         this.paintCtx.drawImage(this.live, d.x, d.y, d.w, d.h, d.x, d.y, d.w, d.h)
         this.liveCtx.clearRect(d.x, d.y, d.w, d.h)
@@ -376,7 +382,7 @@ export class PaintEngine {
     const s = this.stroke
     if (!s) return
     this.cancelFrame()
-    if (s.style.tool === 'eraser') {
+    if (drawsOnPaint(s)) {
       this.paintCtx.clearRect(0, 0, PAGE_SIZE, PAGE_SIZE)
       this.paintCtx.drawImage(this.snapshot, 0, 0)
     } else if (s.dirty) {
@@ -538,6 +544,10 @@ export class PaintEngine {
 
   /** Draw everything new in an immediate stroke (called every frame and at the end). */
   private drawImmediate(s: ActiveStroke) {
+    if (s.blend) {
+      this.drawBlend(s, s.blend)
+      return
+    }
     const end = s.points.length
     for (let i = Math.max(s.lenIdx, 1); i < end; i++) {
       const [x0, y0] = s.points[i - 1]
@@ -585,6 +595,34 @@ export class PaintEngine {
         for (const sp of sparkles) drawSparkle(ctx, sp)
       })
     }
+  }
+
+  // ---------- blend ----------
+
+  /** The pixels are read once per stroke: reading back from the GPU every frame is slow. */
+  private startBlend(style: StrokeStyle, mask: RegionMask | null, mask2: RegionMask | null) {
+    const page = this.paintCtx.getImageData(0, 0, PAGE_SIZE, PAGE_SIZE)
+    const d = blendDiameter(style.size)
+    const brushes = [new Blender(page, mask, d)]
+    if (style.mirror) brushes.push(new Blender(page, mask2, d))
+    return { page, brushes, idx: 0 }
+  }
+
+  /** Melt the committed colours together along the newest points (straight into `paint`). */
+  private drawBlend(s: ActiveStroke, blend: NonNullable<ActiveStroke['blend']>) {
+    let box: Box | null = null
+    for (; blend.idx < s.points.length; blend.idx++) {
+      const [x, y] = s.points[blend.idx]
+      blend.brushes.forEach((brush, i) => {
+        const b = brush.moveTo(i === 0 ? x : PAGE_SIZE - x, y)
+        if (b) box = union(box, b)
+      })
+    }
+    if (!box) return
+    const b: Box = box
+    this.paintCtx.putImageData(blend.page, 0, 0, b.x, b.y, b.w, b.h)
+    s.dirty = union(s.dirty, b)
+    this.onChange('paint')
   }
 
   /** Glitter: a few sparkles scattered over the newest piece of the stroke. */
@@ -877,6 +915,9 @@ interface Sparkle {
   r: number
   color: string
 }
+
+/** Eraser and blend change the committed paint directly instead of drawing into `live`. */
+const drawsOnPaint = (s: ActiveStroke) => s.style.tool === 'eraser' || s.style.tool === 'blend'
 
 const flipBox = (b: Box): Box => ({ x: PAGE_SIZE - b.x - b.w, y: b.y, w: b.w, h: b.h })
 

@@ -1,4 +1,4 @@
-export type Tool = 'pen' | 'crayon' | 'magic' | 'fill' | 'eraser' | 'sticker'
+export type Tool = 'pen' | 'crayon' | 'magic' | 'blend' | 'fill' | 'eraser' | 'sticker'
 
 /** The fun brushes behind the "magic" tool. */
 export type MagicBrush = 'rainbow' | 'glitter' | 'dots' | 'stars'
