@@ -1,5 +1,6 @@
 import { create } from 'zustand'
 import type { MagicBrush, Tool } from './engine/types'
+import { saveGuide, savedGuide } from './guideProgress'
 import { PAGES, isKnownPage, newFreePageId, type Page } from './pages'
 import { PALETTES, paletteById } from './palettes'
 
@@ -101,6 +102,9 @@ interface BoardState {
   /** Open a new blank paper with this guide. */
   startGuide: (guideId: string) => void
   setGuideStep: (step: number) => void
+  /** Bumped to show (and read) the current step again. */
+  guideReplay: number
+  replayGuide: () => void
   closeGuide: () => void
   setGuideGhost: (on: boolean) => void
   /** Read the guide's steps aloud (kept on the device). */
@@ -181,7 +185,8 @@ export const useBoard = create<BoardState>()((set) => ({
   toggleMirror: () => set((s) => ({ mirror: !s.mirror })),
   openPage: (pageId) => {
     localStorage.setItem(LAST_PAGE_KEY, pageId)
-    set({ pageId, view: 'paint', selectedSticker: null, guide: null })
+    // A drawing started from a guide continues on the step where the child left it.
+    set({ pageId, view: 'paint', selectedSticker: null, guide: savedGuide(pageId), guideSmall: false })
   },
   guide: null,
   guideGhost: true,
@@ -190,10 +195,24 @@ export const useBoard = create<BoardState>()((set) => ({
   startGuide: (guideId) => {
     const pageId = newFreePageId()
     localStorage.setItem(LAST_PAGE_KEY, pageId)
-    set({ pageId, view: 'paint', selectedSticker: null, guide: { id: guideId, step: 0 }, guideSmall: false })
+    const guide = { id: guideId, step: 0 }
+    saveGuide(pageId, guide)
+    set({ pageId, view: 'paint', selectedSticker: null, guide, guideSmall: false })
   },
-  setGuideStep: (step) => set((s) => (s.guide ? { guide: { ...s.guide, step } } : {})),
-  closeGuide: () => set({ guide: null }),
+  setGuideStep: (step) =>
+    set((s) => {
+      if (!s.guide) return {}
+      const guide = { ...s.guide, step }
+      saveGuide(s.pageId, guide)
+      return { guide }
+    }),
+  guideReplay: 0,
+  replayGuide: () => set((s) => ({ guideReplay: s.guideReplay + 1 })),
+  closeGuide: () =>
+    set((s) => {
+      saveGuide(s.pageId, null)
+      return { guide: null }
+    }),
   setGuideGhost: (guideGhost) => set({ guideGhost }),
   guideSound: localStorage.getItem(GUIDE_SOUND_KEY) !== 'off',
   setGuideSound: (guideSound) => {

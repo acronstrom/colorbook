@@ -8,6 +8,7 @@ import { GUIDE_BOX, guideById } from '../guides'
 import { attachInput } from '../input/attachInput'
 import { BRUSH_SIZES, useBoard } from '../store'
 import { GuidePanel } from './GuidePanel'
+import { GuidePaperDemo } from './GuidePaperDemo'
 import { StickerLayer } from './StickerLayer'
 import { viewport } from './viewport'
 
@@ -39,6 +40,7 @@ export function ColoringBoard({ engine }: { engine: PaintEngine }) {
   const setHistory = useBoard((s) => s.setHistory)
   const activeGuide = useBoard((s) => s.guide)
   const guideGhost = useBoard((s) => s.guideGhost)
+  const guideReplay = useBoard((s) => s.guideReplay)
   const mirror = useBoard((s) => s.mirror)
   const ghost = activeGuide && guideGhost ? guideById(activeGuide.id) : null
   // Portrait: the guide panel is a strip along the top; keep the page below it.
@@ -255,6 +257,14 @@ export function ColoringBoard({ engine }: { engine: PaintEngine }) {
               strokeWidth={1.5}
               strokeScaleEnabled={false}
             />
+            {/* The pencil showing how to draw this step. */}
+            {ghost && activeGuide && (
+              <GuidePaperDemo
+                key={`${pageId}-${ghost.id}-${activeGuide.step}-${guideReplay}`}
+                engine={engine}
+                step={ghost.steps[activeGuide.step]}
+              />
+            )}
           </Layer>
         </Stage>
       )}
