@@ -51,6 +51,7 @@ bilder därifrån själv.
 | `src/input/attachInput.ts` | Pencil/touch/mus: tryck, coalesced events, handflatsfilter, nyp-zoom, panorering |
 | `src/ui/ColoringBoard.tsx` | Konva-scenen: papper → färg → aktivt drag → linjer → hover-förhandsvisning |
 | `src/ui/Gallery.tsx` | Startsidan: kategorier, "Mina" (påbörjade) och bildkort med miniatyr |
+| `src/guides.ts`, `src/guidesThings.ts` | Lär dig rita: djur respektive fordon, sagor och annat, som steg |
 | `src/letters.ts` | Lär dig skriva: A–Ö och 0–9 som streck i skrivordning |
 | `src/ui/GuidePanel.tsx` | Lär dig rita: stegen, pennan som visar strecken på pappret (`GuidePaperDemo.tsx`) eller i panelen (`GuideStrokes.tsx`) och uppläsning (`speech.ts`) |
 | `src/ui/Toolbar.tsx` | Verktyg, färger, storlekar, hem-knapp, spara |

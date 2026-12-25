@@ -1,4 +1,6 @@
+import { FAIRY_TALES, OTHER, VEHICLES } from './guidesThings'
 import { DIGIT_GUIDES, LETTER_GUIDES } from './letters'
+import { circle, dot, ellipse } from './shapes'
 
 /**
  * Step-by-step "learn to draw" guides for the blank paper. Original drawings made
@@ -24,13 +26,7 @@ export interface Guide {
 
 export const GUIDE_BOX = 1000
 
-const circle = (cx: number, cy: number, r: number) =>
-  `M${cx - r} ${cy} a${r} ${r} 0 1 0 ${2 * r} 0 a${r} ${r} 0 1 0 ${-2 * r} 0`
-const ellipse = (cx: number, cy: number, rx: number, ry: number) =>
-  `M${cx - rx} ${cy} a${rx} ${ry} 0 1 0 ${2 * rx} 0 a${rx} ${ry} 0 1 0 ${-2 * rx} 0`
-const dot = (cx: number, cy: number) => circle(cx, cy, 16)
-
-export const GUIDES: Guide[] = [
+const ANIMALS: Guide[] = [
   {
     id: 'katt',
     title: 'Katt',
@@ -514,8 +510,17 @@ export const GUIDES: Guide[] = [
   },
 ]
 
-export const guideById = (id: string) =>
-  [...GUIDES, ...LETTER_GUIDES, ...DIGIT_GUIDES].find((g) => g.id === id) ?? null
+/** The drawing guides as the gallery shows them. */
+export const GUIDE_GROUPS: { title: string; guides: Guide[] }[] = [
+  { title: 'Djur', guides: ANIMALS },
+  { title: 'Fordon', guides: VEHICLES },
+  { title: 'Sagor', guides: FAIRY_TALES },
+  { title: 'Mer att rita', guides: OTHER },
+]
+
+const ALL_GUIDES = [...GUIDE_GROUPS.flatMap((g) => g.guides), ...LETTER_GUIDES, ...DIGIT_GUIDES]
+
+export const guideById = (id: string) => ALL_GUIDES.find((g) => g.id === id) ?? null
 
 /** Every path of the steps up to and including `step` (0-based). */
 export const pathsUpTo = (guide: Guide, step: number) =>

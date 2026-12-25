@@ -1,6 +1,6 @@
 import { create } from 'zustand'
 import type { MagicBrush, Tool } from './engine/types'
-import { saveGuide, savedGuide } from './guideProgress'
+import { originalGuideId, saveGuide, savedGuide } from './guideProgress'
 import { PAGES, isKnownPage, newFreePageId, type Page } from './pages'
 import { PALETTES, paletteById } from './palettes'
 
@@ -106,6 +106,8 @@ interface BoardState {
   guideReplay: number
   replayGuide: () => void
   closeGuide: () => void
+  /** Back to step 1 of the drawing's guide (also after it was closed); nothing if it has none. */
+  restartGuide: () => void
   setGuideGhost: (on: boolean) => void
   /** Read the guide's steps aloud (kept on the device). */
   guideSound: boolean
@@ -213,8 +215,16 @@ export const useBoard = create<BoardState>()((set) => ({
   replayGuide: () => set((s) => ({ guideReplay: s.guideReplay + 1 })),
   closeGuide: () =>
     set((s) => {
-      saveGuide(s.pageId, null)
+      if (s.guide) saveGuide(s.pageId, { ...s.guide, closed: true })
       return { guide: null }
+    }),
+  restartGuide: () =>
+    set((s) => {
+      const id = s.guide?.id ?? originalGuideId(s.pageId)
+      if (!id) return {}
+      const guide = { id, step: 0 }
+      saveGuide(s.pageId, guide)
+      return { guide, guideSmall: false, guideReplay: s.guideReplay + 1 }
     }),
   setGuideGhost: (guideGhost) => set({ guideGhost }),
   guideSound: localStorage.getItem(GUIDE_SOUND_KEY) !== 'off',

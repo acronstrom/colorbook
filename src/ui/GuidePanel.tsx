@@ -71,9 +71,11 @@ export function GuidePanel() {
   const text = guide && active ? guide.steps[active.step].say : null
   const talking = sound && canSpeak && !small
   useEffect(() => {
+    // No cleanup here: it would cut off (and restart) what the tap itself just started.
     if (text && talking) speak(text)
-    return stopSpeaking
+    else stopSpeaking()
   }, [text, talking, replay])
+  useEffect(() => stopSpeaking, [])
 
   if (!active || !guide) return null
 
@@ -91,7 +93,7 @@ export function GuidePanel() {
   }
 
   return (
-    <div className="guide-panel" role="region" aria-label={guide.sign ? `Skriv ${guide.sign}` : `Rita en ${guide.title.toLowerCase()}`}>
+    <div className="guide-panel" role="region" aria-label={guide.sign ? `Skriv ${guide.sign}` : `Rita: ${guide.title}`}>
       <div className="guide-head">
         <strong>
           {guide.emoji} {guide.title}

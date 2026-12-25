@@ -2,17 +2,11 @@ import { useRef, useState } from 'react'
 import { CATEGORIES, PAGES, categoryById, isFreePage, newFreePageId, pageById, type Page } from '../pages'
 import { useBoard } from '../store'
 import { savedGuide } from '../guideProgress'
-import { GUIDES, guideById, type Guide } from '../guides'
+import { GUIDE_GROUPS, type Guide } from '../guides'
 import { DIGIT_GUIDES, LETTER_GUIDES } from '../letters'
 import { GuideDrawing } from './GuidePanel'
-import { speak } from './speech'
+import { speakStep } from './speech'
 import { TrashIcon } from './icons'
-
-/** iOS only allows speech started by the tap itself, so the first words are spoken here. */
-function speakStep(guideId: string, step: number) {
-  const say = guideById(guideId)?.steps[step].say
-  if (say && useBoard.getState().guideSound) speak(say)
-}
 
 const ALL_FILTERS = [
   { id: 'all', title: 'Alla', icon: '✨', color: '#FFF8E1' },
@@ -148,25 +142,29 @@ export function Gallery({ onDeletePainting }: { onDeletePainting: (pageId: strin
                 ))}
               </div>
             ))}
-          {guideTab === 'rita' && (
-            <div className="grid guides">
-              {GUIDES.map((g) => (
-                <button
-                  key={g.id}
-                  className="card guide-card"
-                  onClick={() => openGuide(g)}
-                  aria-label={`Lär dig rita: ${g.title}`}
-                >
-                  <div className="card-img">
-                    <GuideDrawing guide={g} />
-                  </div>
-                  <span className="card-title">
-                    {g.emoji} {g.title}
-                  </span>
-                </button>
-              ))}
-            </div>
-          )}
+          {guideTab === 'rita' &&
+            GUIDE_GROUPS.map((group) => (
+              <section key={group.title}>
+                <h3 className="guide-group">{group.title}</h3>
+                <div className="grid guides">
+                  {group.guides.map((g) => (
+                    <button
+                      key={g.id}
+                      className="card guide-card"
+                      onClick={() => openGuide(g)}
+                      aria-label={`Lär dig rita: ${g.title}`}
+                    >
+                      <div className="card-img">
+                        <GuideDrawing guide={g} />
+                      </div>
+                      <span className="card-title">
+                        {g.emoji} {g.title}
+                      </span>
+                    </button>
+                  ))}
+                </div>
+              </section>
+            ))}
           <h2 className="section-title">✏️ Mina teckningar</h2>
         </>
       )}
