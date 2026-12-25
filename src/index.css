@@ -768,34 +768,9 @@ button {
 }
 
 /* ---------- "learn to draw" guides ---------- */
-.section-title {
-  margin: 8px 0 14px;
-  font-size: 24px;
-}
 .guide-group {
   margin: 0 0 10px;
   font-size: 20px;
-}
-/* drawings / letters switch */
-.guide-tabs {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 10px;
-  margin: 8px 0 16px;
-}
-.guide-tabs button {
-  min-height: 56px;
-  padding: 0 20px;
-  border-radius: 18px;
-  background: #fff;
-  color: var(--ink);
-  font-size: 22px;
-  font-weight: 700;
-  box-shadow: 0 2px 0 rgba(0, 0, 0, 0.08);
-}
-.guide-tabs button.active {
-  background: #ffe0b2;
-  box-shadow: 0 0 0 3px var(--accent);
 }
 .grid.signs {
   grid-template-columns: repeat(auto-fill, minmax(92px, 1fr));
@@ -1457,4 +1432,99 @@ button {
   font-size: 18px;
   font-weight: 800;
   white-space: nowrap;
+}
+
+/* ---------- start page ---------- */
+.home {
+  display: flex;
+  flex-direction: column;
+}
+.home-continue {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  margin-bottom: 20px;
+  padding: 10px 24px 10px 10px;
+  border-radius: 24px;
+  background: #c8e6c9;
+  box-shadow: 0 4px 0 #a5d6a7;
+  color: var(--ink);
+  font-size: 24px;
+  font-weight: 800;
+  text-align: left;
+}
+.home-continue img {
+  width: 84px;
+  height: 68px;
+  object-fit: contain;
+  border-radius: 14px;
+  background: #fff;
+  pointer-events: none;
+}
+.home-continue small {
+  display: block;
+  font-size: 17px;
+  font-weight: 600;
+}
+.home-arrow {
+  margin-left: auto;
+  font-size: 30px;
+}
+/* Fills the screen; scrolls only when the cards would get too low. */
+.home-grid {
+  flex: 1;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-auto-rows: minmax(170px, 1fr);
+  gap: 20px;
+}
+@media (orientation: portrait) {
+  .home-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+.home-card .card-title {
+  font-size: 24px;
+}
+.home-pic {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  border-radius: 16px;
+  background: #fff;
+  overflow: hidden;
+}
+/* Out of the flow, so the picture never makes the card taller. */
+.home-pic > img,
+.home-pic > svg,
+.home-letters,
+.home-star {
+  position: absolute;
+  inset: 8px;
+  width: calc(100% - 16px);
+  height: calc(100% - 16px);
+  object-fit: contain;
+  pointer-events: none;
+}
+.home-letters,
+.home-star {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  font-size: 96px;
+  color: var(--ink);
+  font-weight: 800;
+  line-height: 1;
+}
+.section-head {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin-bottom: 20px;
+}
+.section-head h1 {
+  margin: 0;
+  font-size: 32px;
 }

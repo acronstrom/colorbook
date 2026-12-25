@@ -1,5 +1,16 @@
-import { useRef, useState } from 'react'
-import { CATEGORIES, PAGES, categoryById, freePageTime, isFreePage, pageBoxOf, pageById, type Page } from '../pages'
+import { useState } from 'react'
+import {
+  PAGES,
+  SUBJECTS,
+  categoryById,
+  freePageTime,
+  isFreePage,
+  isKnownPage,
+  pageBoxOf,
+  pageById,
+  type Page,
+} from '../pages'
+import { SECTIONS } from '../sections'
 import { NUMBERS_INTRO, isNumberPage } from '../numberPages'
 import { useBoard } from '../store'
 import { savedGuide } from '../guideProgress'
@@ -9,7 +20,7 @@ import { GuideDrawing } from './GuidePanel'
 import { GuideSign } from './GuideSign'
 import { NewPaperCard } from './NewPaperCard'
 import { speak, speakStep } from './speech'
-import { TrashIcon } from './icons'
+import { HomeIcon, TrashIcon } from './icons'
 
 const SIGN_GROUPS = [
   { title: 'Stora bokstäver', guides: LETTER_GUIDES },
@@ -19,10 +30,10 @@ const SIGN_GROUPS = [
 
 const ALL_FILTERS = [
   { id: 'all', title: 'Alla', icon: '✨', color: '#FFF8E1' },
-  ...CATEGORIES,
-  { id: 'mine', title: 'Mina', icon: '⭐', color: '#F3E5F5' },
+  ...SUBJECTS,
 ]
 
+/** One section of the start page: pictures to paint, guides, or saved paintings. */
 export function Gallery({ onDeletePainting }: { onDeletePainting: (pageId: string) => Promise<void> }) {
   /** Free drawing waiting for "really delete?" confirmation. */
   const [toDelete, setToDelete] = useState<Page | null>(null)
@@ -31,14 +42,13 @@ export function Gallery({ onDeletePainting }: { onDeletePainting: (pageId: strin
     setGalleryFilter,
     thumbs,
     openPage,
-    setSettingsOpen,
+    section,
+    openSection,
     importedPages,
     books,
     openBookId,
     setOpenBook,
     startGuide,
-    guideTab,
-    setGuideTab,
     guideSound,
   } = useBoard()
   const openGuide = (g: Guide) => {
@@ -47,14 +57,6 @@ export function Gallery({ onDeletePainting }: { onDeletePainting: (pageId: strin
   }
   // "Mina böcker" only once the parent has imported something.
   const FILTERS = ALL_FILTERS.filter((f) => f.id !== 'bocker' || importedPages.length > 0)
-
-  // Parent gate: hold the title for 2 s to open the settings.
-  const holdTimer = useRef(0)
-  const startHold = () => {
-    clearTimeout(holdTimer.current)
-    holdTimer.current = window.setTimeout(() => setSettingsOpen(true), 2000)
-  }
-  const cancelHold = () => clearTimeout(holdTimer.current)
 
   // Saved free drawings, newest first.
   const freePages = Object.keys(thumbs)
@@ -65,48 +67,50 @@ export function Gallery({ onDeletePainting }: { onDeletePainting: (pageId: strin
   const pagesOf = (bookId: string) => importedPages.filter((p) => p.bookId === bookId)
   const inFolder = openBook !== null
 
-  const showNewPaper = !inFolder && (galleryFilter === 'all' || galleryFilter === 'fritt')
+  const showNewPaper = section === 'fritt'
   // Imported books show as folders in "Alla" and "Mina böcker".
-  const showBooks = !inFolder && (galleryFilter === 'all' || galleryFilter === 'bocker')
-  const pages: Page[] = inFolder
-    ? pagesOf(openBook.id)
-    : galleryFilter === 'all'
-      ? [...freePages, ...PAGES]
-      : galleryFilter === 'mine'
-        ? [...freePages, ...[...importedPages, ...PAGES].filter((p) => thumbs[p.id])]
-        : galleryFilter === 'fritt'
+  const showBooks = section === 'mala' && !inFolder && (galleryFilter === 'all' || galleryFilter === 'bocker')
+  const paintPages = PAGES.filter((p) =>
+    galleryFilter === 'all' ? p.category !== 'siffror' : p.category === galleryFilter,
+  )
+  const pages: Page[] =
+    section === 'mala'
+      ? inFolder
+        ? pagesOf(openBook.id)
+        : paintPages
+      : section === 'siffror'
+        ? PAGES.filter((p) => p.category === 'siffror')
+        : section === 'fritt'
           ? freePages
-          : galleryFilter === 'bocker'
-            ? []
-            : PAGES.filter((p) => p.category === galleryFilter)
+          : section === 'mina'
+            ? Object.keys(thumbs).filter(isKnownPage).reverse().map(pageById)
+            : []
 
   return (
     <div className="gallery">
-      <h1
-        className="gallery-title"
-        onPointerDown={startHold}
-        onPointerUp={cancelHold}
-        onPointerLeave={cancelHold}
-        onPointerCancel={cancelHold}
-        onContextMenu={(e) => e.preventDefault()}
-      >
-        🎨 Vad vill du måla?
-      </h1>
+      <header className="section-head">
+        <button className="top-btn c-home" onClick={() => openSection(null)} aria-label="Till startsidan">
+          <HomeIcon />
+        </button>
+        <h1>{SECTIONS.find((x) => x.id === section)?.title}</h1>
+      </header>
 
-      <nav className="chips" aria-label="Kategorier">
-        {FILTERS.map((f) => (
-          <button
-            key={f.id}
-            className={`chip ${galleryFilter === f.id ? 'active' : ''}`}
-            style={{ background: f.color }}
-            onClick={() => setGalleryFilter(f.id)}
-            aria-pressed={galleryFilter === f.id}
-          >
-            <span className="chip-icon">{f.icon}</span>
-            {f.title}
-          </button>
-        ))}
-      </nav>
+      {section === 'mala' && (
+        <nav className="chips" aria-label="Motiv">
+          {FILTERS.map((f) => (
+            <button
+              key={f.id}
+              className={`chip ${galleryFilter === f.id ? 'active' : ''}`}
+              style={{ background: f.color }}
+              onClick={() => setGalleryFilter(f.id)}
+              aria-pressed={galleryFilter === f.id}
+            >
+              <span className="chip-icon">{f.icon}</span>
+              {f.title}
+            </button>
+          ))}
+        </nav>
+      )}
 
       {openBook && (
         <div className="folder-head">
@@ -117,69 +121,48 @@ export function Gallery({ onDeletePainting }: { onDeletePainting: (pageId: strin
         </div>
       )}
 
-      {galleryFilter === 'fritt' && !inFolder && (
-        <>
-          <div className="guide-tabs" role="group" aria-label="Lär dig">
-            <button
-              className={guideTab === 'rita' ? 'active' : ''}
-              onClick={() => setGuideTab('rita')}
-              aria-pressed={guideTab === 'rita'}
-            >
-              🖍️ Lär dig rita
-            </button>
-            <button
-              className={guideTab === 'skriva' ? 'active' : ''}
-              onClick={() => setGuideTab('skriva')}
-              aria-pressed={guideTab === 'skriva'}
-            >
-              🔤 Lär dig skriva
-            </button>
-          </div>
-          {guideTab === 'skriva' &&
-            SIGN_GROUPS.map(({ title, guides }) => (
-              <section key={title}>
-                <h3 className="guide-group">{title}</h3>
-                <div className="grid signs">
-                  {guides.map((g) => (
-                    <button
-                      key={g.id}
-                      className="card sign-card"
-                      onClick={() => openGuide(g)}
-                      aria-label={`Lär dig skriva ${g.small ? 'lilla ' : ''}${g.sign}`}
-                    >
-                      <GuideSign guide={g} />
-                      {guides !== DIGIT_GUIDES && <span className="sign-emoji">{g.emoji}</span>}
-                    </button>
-                  ))}
-                </div>
-              </section>
-            ))}
-          {guideTab === 'rita' &&
-            GUIDE_GROUPS.map((group) => (
-              <section key={group.title}>
-                <h3 className="guide-group">{group.title}</h3>
-                <div className="grid guides">
-                  {group.guides.map((g) => (
-                    <button
-                      key={g.id}
-                      className="card guide-card"
-                      onClick={() => openGuide(g)}
-                      aria-label={`Lär dig rita: ${g.title}`}
-                    >
-                      <div className="card-img">
-                        <GuideDrawing guide={g} />
-                      </div>
-                      <span className="card-title">
-                        {g.emoji} {g.title}
-                      </span>
-                    </button>
-                  ))}
-                </div>
-              </section>
-            ))}
-          <h2 className="section-title">✏️ Mina teckningar</h2>
-        </>
-      )}
+      {section === 'skriva' &&
+        SIGN_GROUPS.map(({ title, guides }) => (
+          <section key={title}>
+            <h3 className="guide-group">{title}</h3>
+            <div className="grid signs">
+              {guides.map((g) => (
+                <button
+                  key={g.id}
+                  className="card sign-card"
+                  onClick={() => openGuide(g)}
+                  aria-label={`Lär dig skriva ${g.small ? 'lilla ' : ''}${g.sign}`}
+                >
+                  <GuideSign guide={g} />
+                  {guides !== DIGIT_GUIDES && <span className="sign-emoji">{g.emoji}</span>}
+                </button>
+              ))}
+            </div>
+          </section>
+        ))}
+      {section === 'rita' &&
+        GUIDE_GROUPS.map((group) => (
+          <section key={group.title}>
+            <h3 className="guide-group">{group.title}</h3>
+            <div className="grid guides">
+              {group.guides.map((g) => (
+                <button
+                  key={g.id}
+                  className="card guide-card"
+                  onClick={() => openGuide(g)}
+                  aria-label={`Lär dig rita: ${g.title}`}
+                >
+                  <div className="card-img">
+                    <GuideDrawing guide={g} />
+                  </div>
+                  <span className="card-title">
+                    {g.emoji} {g.title}
+                  </span>
+                </button>
+              ))}
+            </div>
+          </section>
+        ))}
 
       <div className="grid">
         {showNewPaper && <NewPaperCard />}
@@ -282,7 +265,7 @@ export function Gallery({ onDeletePainting }: { onDeletePainting: (pageId: strin
         </div>
       )}
 
-      {pages.length === 0 && !showNewPaper && !(showBooks && books.length > 0) && (
+      {section === 'mina' && pages.length === 0 && (
         <p className="empty">Här samlas dina målningar när du har börjat måla! 🖍️</p>
       )}
     </div>

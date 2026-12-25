@@ -7,6 +7,7 @@ import { Persistence } from './storage/persistence'
 import { useBoard } from './store'
 import { ColoringBoard } from './ui/ColoringBoard'
 import { Gallery } from './ui/Gallery'
+import { Home } from './ui/Home'
 import { NumberFinished } from './ui/NumberFinished'
 import { NumberPalette } from './ui/NumberPalette'
 import { PerfHud } from './ui/PerfHud'
@@ -28,6 +29,7 @@ export default function App() {
   const [persistence] = useState(() => new Persistence(engine))
   const pageId = useBoard((s) => s.pageId)
   const view = useBoard((s) => s.view)
+  const section = useBoard((s) => s.section)
   const showGallery = useBoard((s) => s.showGallery)
   const settings = useBoard((s) => s.settings)
   const side = useSidePanel()
@@ -61,7 +63,11 @@ export default function App() {
   if (view === 'gallery') {
     return (
       <>
-        <Gallery onDeletePainting={(id) => persistence.deletePainting(id)} />
+        {section === null ? (
+          <Home />
+        ) : (
+          <Gallery key={section} onDeletePainting={(id) => persistence.deletePainting(id)} />
+        )}
         <SettingsSheet predictOverride={predictOverride} />
       </>
     )

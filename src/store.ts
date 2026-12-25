@@ -4,6 +4,7 @@ import { guideById } from './guides'
 import type { NumberSpot } from './numberGame'
 import { originalGuideId, saveGuide, savedGuide } from './guideProgress'
 import { PAGES, PAPER_FORMATS, isKnownPage, newFreePageId, type Page, type PaperFormat } from './pages'
+import type { SectionId } from './sections'
 import { PALETTES, paletteById } from './palettes'
 
 /** Brush diameters in page pixels (page is 2048 px). */
@@ -45,13 +46,16 @@ function loadSettings(): Settings {
   }
 }
 
-/** 'all', 'mine' (started paintings) or a category id. */
+/** Under "Måla": 'all' or a category id. */
 export type GalleryFilter = string
 
 interface BoardState {
   view: 'gallery' | 'paint'
   settings: Settings
   settingsOpen: boolean
+  /** What the gallery shows; null = the start page. */
+  section: SectionId | null
+  openSection: (id: SectionId | null) => void
   galleryFilter: GalleryFilter
   /** Imported book whose pages the gallery shows (a "folder"), or null. */
   openBookId: string | null
@@ -69,7 +73,7 @@ interface BoardState {
   canRedo: boolean
   /** Bumped to ask the board to re-fit the page to the screen. */
   viewResetTick: number
-  /** Object URLs of saved-painting thumbnails, by page id. */
+  /** Object URLs of saved-painting thumbnails, by page id; the last changed painting is last. */
   thumbs: Record<string, string>
   /** Bottom tool bar collapsed to a small button, for more drawing room. */
   toolbarHidden: boolean
@@ -132,9 +136,6 @@ interface BoardState {
   updateSettings: (patch: Partial<Settings>) => void
   setSettingsOpen: (open: boolean) => void
   setGalleryFilter: (f: GalleryFilter) => void
-  /** Which guides "Rita fritt" shows: drawings, or letters and digits. */
-  guideTab: 'rita' | 'skriva'
-  setGuideTab: (tab: 'rita' | 'skriva') => void
   /** Chosen format for new blank papers (kept on the device); null = A4 as the iPad is held. */
   paperFormat: PaperFormat | null
   setPaperFormat: (format: PaperFormat) => void
@@ -171,6 +172,8 @@ export const useBoard = create<BoardState>()((set) => ({
   view: 'gallery',
   settings: loadSettings(),
   settingsOpen: false,
+  section: null,
+  openSection: (section) => set({ section, galleryFilter: 'all', openBookId: null }),
   galleryFilter: 'all',
   openBookId: null,
   setOpenBook: (openBookId) => set({ openBookId }),
@@ -288,8 +291,6 @@ export const useBoard = create<BoardState>()((set) => ({
       return { settings }
     }),
   setSettingsOpen: (settingsOpen) => set({ settingsOpen }),
-  guideTab: 'rita',
-  setGuideTab: (guideTab) => set({ guideTab }),
   setGalleryFilter: (galleryFilter) => set({ galleryFilter, openBookId: null }),
   paperFormat: PAPER_FORMATS.find((f) => f.id === savedPaper)?.id ?? null,
   setPaperFormat: (paperFormat) => {
@@ -300,9 +301,9 @@ export const useBoard = create<BoardState>()((set) => ({
   resetView: () => set((s) => ({ viewResetTick: s.viewResetTick + 1 })),
   setThumb: (pageId, blob) =>
     set((s) => {
-      const old = s.thumbs[pageId]
+      const { [pageId]: old, ...others } = s.thumbs
       if (old) URL.revokeObjectURL(old)
-      return { thumbs: { ...s.thumbs, [pageId]: URL.createObjectURL(blob) } }
+      return { thumbs: { ...others, [pageId]: URL.createObjectURL(blob) } }
     }),
   removeThumbs: (pageIds) =>
     set((s) => {
