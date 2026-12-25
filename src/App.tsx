@@ -7,7 +7,9 @@ import { ColoringBoard } from './ui/ColoringBoard'
 import { Gallery } from './ui/Gallery'
 import { PerfHud } from './ui/PerfHud'
 import { SettingsSheet } from './ui/SettingsSheet'
+import { SidePanel } from './ui/SidePanel'
 import { BottomBar, TopBar } from './ui/Toolbar'
+import { useSidePanel } from './ui/useSidePanel'
 
 // URL overrides (handy on a laptop); on the iPad use the parent settings instead.
 const params = new URLSearchParams(location.search)
@@ -24,6 +26,7 @@ export default function App() {
   const view = useBoard((s) => s.view)
   const showGallery = useBoard((s) => s.showGallery)
   const settings = useBoard((s) => s.settings)
+  const side = useSidePanel()
   const showPerf = perfParam || settings.showPerf
 
   useEffect(() => {
@@ -60,9 +63,12 @@ export default function App() {
   }
 
   return (
-    <div className="app">
+    <div className={`app ${side ? 'has-side' : ''}`}>
       <TopBar engine={engine} onHome={goHome} />
-      <ColoringBoard engine={engine} />
+      <div className="board-row">
+        <ColoringBoard engine={engine} />
+        {side && <SidePanel engine={engine} />}
+      </div>
       <BottomBar engine={engine} />
       {showPerf && <PerfHud engine={engine} />}
     </div>

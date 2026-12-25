@@ -572,6 +572,75 @@ button {
   .palette .swatch { width: 40px; height: 40px; }
 }
 
+/* ---------- landscape: colours / stickers beside the page ---------- */
+.board-row {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+}
+.board {
+  min-width: 0;
+  overflow: hidden;
+}
+.app.has-side {
+  /* Nine rows of three have to fit between the bars; 262px = bars, palette button and gaps. */
+  --swatch: clamp(34px, calc((100dvh - 262px) / 9 - 8px), 58px);
+  --side-w: calc(3 * var(--swatch) + 44px);
+}
+.side-panel {
+  position: relative;
+  z-index: 2;
+  flex: 0 0 var(--side-w);
+  display: flex;
+  padding: 10px 14px;
+  background: var(--bar);
+  box-shadow: 0 0 12px rgba(122, 92, 62, 0.12);
+}
+.side-panel .palette-row {
+  order: 0;
+  flex: 1;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+}
+.side-panel .palette {
+  flex: 0 0 auto;
+  display: grid;
+  grid-template-columns: repeat(3, var(--swatch));
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  overflow: visible;
+}
+.side-panel .swatch,
+.side-panel .sticker-btn {
+  width: var(--swatch);
+  height: var(--swatch);
+}
+.side-panel .sticker-btn {
+  font-size: calc(var(--swatch) * 0.64);
+  line-height: var(--swatch);
+}
+/* The ring has to fit in the gap between the swatches. */
+.side-panel .swatch.active {
+  transform: scale(1.04);
+  box-shadow:
+    inset 0 0 0 2px rgba(0, 0, 0, 0.12),
+    0 0 0 2px #fff,
+    0 0 0 6px var(--ink);
+}
+.side-panel .palette-popover {
+  top: 0;
+  right: calc(100% + 14px);
+  bottom: auto;
+  left: auto;
+}
+.has-side .bar.bottom {
+  justify-content: center;
+  gap: 28px;
+}
+
 /* ---------- hide / show the bottom tool bar ---------- */
 .app {
   position: relative;
@@ -1187,4 +1256,14 @@ button {
   .sizes .size {
     width: 44px;
   }
+}
+
+/* The hide/show buttons stay over the page, clear of the colour panel. */
+.has-side .toolbar-hide,
+.has-side .topbar-hide {
+  right: calc(18px + var(--side-w));
+}
+.has-side .toolbar-show,
+.has-side .topbar-show {
+  right: calc(18px + var(--side-w) + env(safe-area-inset-right));
 }
