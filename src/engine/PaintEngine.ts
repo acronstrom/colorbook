@@ -877,7 +877,14 @@ export class PaintEngine {
 
   /** Small preview of the finished picture for the page picker (`size` = its short side). */
   exportThumbBlob(size = 256): Promise<Blob> {
-    return toBlob(this.composite(size / Math.min(this.page.w, this.page.h)), 'image/jpeg', 0.85)
+    // Shrunk by halves: in one big step, thin lines fall between the samples and vanish.
+    let img = this.composite((size * 4) / Math.min(this.page.w, this.page.h))
+    for (let i = 0; i < 2; i++) {
+      const half = makeCanvas(Math.round(img.width / 2), Math.round(img.height / 2))
+      half.getContext('2d')!.drawImage(img, 0, 0, half.width, half.height)
+      img = half
+    }
+    return toBlob(img, 'image/jpeg', 0.85)
   }
 
   /** The finished picture at scale `f`. */

@@ -3,7 +3,7 @@ import { useCallback, useEffect, useLayoutEffect, useRef, useState, useSyncExter
 import { Circle, Group, Image as KImage, Layer, Line, Path, Rect, Shape, Stage } from 'react-konva'
 import { blendDiameter } from '../engine/blend'
 import type { PaintEngine } from '../engine/PaintEngine'
-import { guideById, guideOnPage } from '../guides'
+import { guideBox, guideById, guideOnPage } from '../guides'
 import { attachInput } from '../input/attachInput'
 import { BRUSH_SIZES, useBoard } from '../store'
 import { GuidePanel } from './GuidePanel'
@@ -195,7 +195,7 @@ export function ColoringBoard({ engine }: { engine: PaintEngine }) {
             )}
             {/* Guide lines to draw over: on the paper, under the paint (never saved). */}
             {ghost && activeGuide && (
-              <Group {...guideOnPage(page)}>
+              <Group {...guideOnPage(page, guideBox(ghost))}>
                 {ghost.steps.slice(0, activeGuide.step + 1).map((st, i) =>
                   (st.help ?? []).map((d, j) => (
                     <Path
@@ -271,7 +271,8 @@ export function ColoringBoard({ engine }: { engine: PaintEngine }) {
               <GuidePaperDemo
                 key={`${pageId}-${ghost.id}-${activeGuide.step}-${guideReplay}`}
                 engine={engine}
-                step={ghost.steps[activeGuide.step]}
+                guide={ghost}
+                stepIndex={activeGuide.step}
               />
             )}
           </Layer>

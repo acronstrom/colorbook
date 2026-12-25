@@ -125,13 +125,28 @@ const GLYPHS: Record<string, Glyph> = {
   },
 }
 
-/** One big character, and a row of smaller ones with room for the child's own. */
-const strokesAt = (sign: string, scale: number, centreX: number, top: number) => {
+/** Writing guides are drawn on a ruled A4 (landscape): public/pages/skrivpapper.svg. */
+export const WRITING_BOX = { w: 1414, h: 1000 }
+/** Top line of each row; characters fill the row down to its bottom line. */
+const ROWS = [65, 375, 685]
+export const ROW_HEIGHT = 250
+/** Every y with a line, for the small picture in the guide panel. */
+export const RULED_LINES = ROWS.flatMap((y) => [y, y + ROW_HEIGHT])
+/** Four places per row. */
+const SLOTS = [210, 541, 873, 1204]
+
+/** The character in one place on one row, exactly as high as the row. */
+const at = (sign: string, row: number, slot: number) => {
   const { width, strokes } = GLYPHS[sign]
-  return strokes.map((d) => place(d, scale, scale, centreX - (width * scale) / 2, top))
+  const scale = ROW_HEIGHT / 500
+  return strokes.map((d) => place(d, scale, scale, SLOTS[slot] - (width * scale) / 2, ROWS[row]))
 }
-const big = (sign: string) => strokesAt(sign, 1.05, 500, 80)
-const row = (sign: string) => [...strokesAt(sign, 0.42, 170, 715), ...strokesAt(sign, 0.42, 460, 715)]
+/** One to copy, three more on the same row, then a start on the other rows. */
+const writingSteps = (sign: string, say: [string, string, string]) => [
+  { say: say[0], paths: at(sign, 0, 0) },
+  { say: say[1], paths: [1, 2, 3].flatMap((slot) => at(sign, 0, slot)) },
+  { say: say[2], paths: [1, 2].flatMap((row) => at(sign, row, 0)) },
+]
 
 /** Letter, a word that starts with it, and its picture. */
 const LETTERS: [string, string, string][] = [
@@ -185,10 +200,12 @@ export const LETTER_GUIDES: Guide[] = LETTERS.map(([sign, word, emoji]) => ({
   title: sign,
   sign,
   emoji,
-  steps: [
-    { say: `${sign} som i ${word}. Titta på pennan och skriv ett stort ${sign}.`, paths: big(sign) },
-    { say: `Skriv två mindre ${sign}. Skriv sedan ett eget ${sign} bredvid!`, paths: row(sign) },
-  ],
+  box: WRITING_BOX,
+  steps: writingSteps(sign, [
+    `${sign} som i ${word}. Titta på pennan och skriv ett ${sign} mellan linjerna.`,
+    `Skriv tre ${sign} till på samma rad. Gör dem lika stora!`,
+    `Skriv ett ${sign} först på varje rad. Skriv sedan egna ${sign} bredvid!`,
+  ]),
 }))
 
 export const DIGIT_GUIDES: Guide[] = DIGITS.map(([one, many], n) => ({
@@ -196,8 +213,10 @@ export const DIGIT_GUIDES: Guide[] = DIGITS.map(([one, many], n) => ({
   title: one[0].toUpperCase() + one.slice(1),
   sign: String(n),
   emoji: `${n}\uFE0F\u20E3`,
-  steps: [
-    { say: `Det här är en ${one}. Titta på pennan och skriv en stor ${one}.`, paths: big(String(n)) },
-    { say: `Skriv två mindre ${many}. Skriv sedan en egen ${one} bredvid!`, paths: row(String(n)) },
-  ],
+  box: WRITING_BOX,
+  steps: writingSteps(String(n), [
+    `Det här är en ${one}. Titta på pennan och skriv en ${one} mellan linjerna.`,
+    `Skriv tre ${many} till på samma rad. Gör dem lika stora!`,
+    `Skriv en ${one} först på varje rad. Skriv sedan egna ${many} bredvid!`,
+  ]),
 }))
