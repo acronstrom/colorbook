@@ -632,6 +632,10 @@ button {
   margin: 8px 0 14px;
   font-size: 24px;
 }
+.guide-group {
+  margin: 0 0 10px;
+  font-size: 20px;
+}
 /* drawings / letters switch */
 .guide-tabs {
   display: flex;

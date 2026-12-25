@@ -1,4 +1,6 @@
 import { useSyncExternalStore } from 'react'
+import { guideById } from '../guides'
+import { useBoard } from '../store'
 
 /**
  * Reads the drawing guides aloud with the device's own Swedish voice (works offline
@@ -26,6 +28,12 @@ export function speak(text: string) {
   current.voice = synth.getVoices().find(isSwedish) ?? null
   current.rate = 0.9 // a little slower, for children
   synth.speak(current)
+}
+
+/** Speak a guide step from within a tap (see above), unless the sound is off. */
+export function speakStep(guideId: string, step: number) {
+  const say = guideById(guideId)?.steps[step].say
+  if (say && useBoard.getState().guideSound) speak(say)
 }
 
 export function stopSpeaking() {

@@ -24,6 +24,7 @@ import {
   TrashIcon,
   UndoIcon,
 } from './icons'
+import { speakStep } from './speech'
 import { visiblePageCenter } from './viewport'
 
 const TOOLS: { id: Tool; label: string; icon: (color: string) => ReactNode }[] = [
@@ -80,7 +81,7 @@ async function saveImage(engine: PaintEngine) {
 
 export function TopBar({ engine, onHome }: { engine: PaintEngine; onHome: () => void }) {
   // importedPages: re-render once imported books (and their titles) have loaded.
-  const { pageId, canUndo, canRedo, resetView, topBarHidden, setTopBarHidden } = useBoard()
+  const { pageId, canUndo, canRedo, resetView, topBarHidden, setTopBarHidden, restartGuide } = useBoard()
   useBoard((s) => s.importedPages)
 
   if (topBarHidden) {
@@ -118,7 +119,14 @@ export function TopBar({ engine, onHome }: { engine: PaintEngine; onHome: () => 
         </button>
         <button
           className="top-btn c-trash"
-          onClick={() => window.confirm('Börja om med bilden?') && engine.clearAll()}
+          onClick={() => {
+            if (!window.confirm('Börja om med bilden?')) return
+            engine.clearAll()
+            // A "learn to draw" paper starts its guide over too.
+            restartGuide()
+            const { guide } = useBoard.getState()
+            if (guide) speakStep(guide.id, guide.step)
+          }}
           aria-label="Börja om"
         >
           <TrashIcon />
