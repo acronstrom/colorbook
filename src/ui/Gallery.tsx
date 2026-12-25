@@ -1,10 +1,11 @@
 import { useRef, useState } from 'react'
-import { CATEGORIES, PAGES, categoryById, isFreePage, newFreePageId, pageById, type Page } from '../pages'
+import { CATEGORIES, PAGES, categoryById, freePageTime, isFreePage, pageBoxOf, pageById, type Page } from '../pages'
 import { useBoard } from '../store'
 import { savedGuide } from '../guideProgress'
 import { GUIDE_GROUPS, type Guide } from '../guides'
 import { DIGIT_GUIDES, LETTER_GUIDES } from '../letters'
 import { GuideDrawing } from './GuidePanel'
+import { NewPaperCard } from './NewPaperCard'
 import { speakStep } from './speech'
 import { TrashIcon } from './icons'
 
@@ -46,11 +47,10 @@ export function Gallery({ onDeletePainting }: { onDeletePainting: (pageId: strin
   }
   const cancelHold = () => clearTimeout(holdTimer.current)
 
-  // Saved free drawings, newest first (ids end in a timestamp).
+  // Saved free drawings, newest first.
   const freePages = Object.keys(thumbs)
     .filter(isFreePage)
-    .sort()
-    .reverse()
+    .sort((a, b) => freePageTime(b) - freePageTime(a))
     .map(pageById)
   const openBook = books.find((b) => b.id === openBookId) ?? null
   const pagesOf = (bookId: string) => importedPages.filter((p) => p.bookId === bookId)
@@ -170,19 +170,7 @@ export function Gallery({ onDeletePainting }: { onDeletePainting: (pageId: strin
       )}
 
       <div className="grid">
-        {showNewPaper && (
-          <button
-            className="card new-paper"
-            style={{ background: categoryById('fritt')?.color }}
-            onClick={() => openPage(newFreePageId())}
-            aria-label="Nytt blankt papper"
-          >
-            <div className="card-img">
-              <span className="new-paper-plus">+</span>
-            </div>
-            <span className="card-title">Nytt papper</span>
-          </button>
-        )}
+        {showNewPaper && <NewPaperCard />}
         {showBooks &&
           books.map((b) => {
             const bookPages = pagesOf(b.id)
@@ -223,7 +211,7 @@ export function Gallery({ onDeletePainting }: { onDeletePainting: (pageId: strin
               }}
               aria-label={p.title}
             >
-              <div className="card-img">
+              <div className={`card-img ${pageBoxOf(p.id).w === pageBoxOf(p.id).h ? '' : 'sheet-img'}`}>
                 <img src={thumbs[p.id] ?? p.thumbUrl ?? p.url} alt="" draggable={false} />
               </div>
               <span className="card-title">{inFolder ? `Sida ${p.pageNumber}` : p.title}</span>

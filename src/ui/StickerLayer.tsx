@@ -2,12 +2,11 @@ import type Konva from 'konva'
 import { useEffect, useRef, useState } from 'react'
 import { Layer, Shape, Transformer } from 'react-konva'
 import type { PaintEngine } from '../engine/PaintEngine'
-import { PAGE_SIZE } from '../engine/regions'
 import { STICKER_SIZE, drawSticker } from '../engine/stickers'
 import { useBoard } from '../store'
 
 const S = STICKER_SIZE
-const clampToPage = (v: number) => Math.min(PAGE_SIZE, Math.max(0, v))
+const clamp = (v: number, max: number) => Math.min(max, Math.max(0, v))
 
 /**
  * Stickers sit above the line art. With the sticker tool they can be dragged,
@@ -67,13 +66,13 @@ export function StickerLayer({ engine }: { engine: PaintEngine }) {
           onPointerDown={() => editable && select(st.id)}
           onDragStart={() => select(st.id)}
           onDragEnd={(e) =>
-            engine.updateSticker(st.id, { x: clampToPage(e.target.x()), y: clampToPage(e.target.y()) })
+            engine.updateSticker(st.id, { x: clamp(e.target.x(), engine.page.w), y: clamp(e.target.y(), engine.page.h) })
           }
           onTransformEnd={(e) => {
             const n = e.target
             engine.updateSticker(st.id, {
-              x: clampToPage(n.x()),
-              y: clampToPage(n.y()),
+              x: clamp(n.x(), engine.page.w),
+              y: clamp(n.y(), engine.page.h),
               rotation: n.rotation(),
               scale: n.scaleX(),
             })

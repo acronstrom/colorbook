@@ -1,10 +1,9 @@
 import Konva from 'konva'
-import { useEffect, useLayoutEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore } from 'react'
 import { Circle, Group, Image as KImage, Layer, Line, Path, Rect, Shape, Stage } from 'react-konva'
 import { blendDiameter } from '../engine/blend'
 import type { PaintEngine } from '../engine/PaintEngine'
-import { PAGE_SIZE } from '../engine/regions'
-import { GUIDE_BOX, guideById } from '../guides'
+import { guideById, guideOnPage } from '../guides'
 import { attachInput } from '../input/attachInput'
 import { BRUSH_SIZES, useBoard } from '../store'
 import { GuidePanel } from './GuidePanel'
@@ -37,6 +36,11 @@ export function ColoringBoard({ engine }: { engine: PaintEngine }) {
   const grainRef = useRef<Konva.Rect>(null)
   const [box, setBox] = useState({ w: 0, h: 0 })
 
+  // The loaded page's size: it changes together with the engine's bitmaps, not with pageId.
+  const page = useSyncExternalStore(
+    useCallback((cb) => engine.subscribe((kind) => kind === 'page' && cb()), [engine]),
+    () => engine.page,
+  )
   const pageId = useBoard((s) => s.pageId)
   const viewResetTick = useBoard((s) => s.viewResetTick)
   const setHistory = useBoard((s) => s.setHistory)
@@ -99,11 +103,11 @@ export function ColoringBoard({ engine }: { engine: PaintEngine }) {
   const fitted = useRef<{ w: number; h: number; scale: number } | null>(null)
   useEffect(() => {
     fitted.current = null
-  }, [pageId, viewResetTick, topInset])
+  }, [pageId, page, viewResetTick, topInset])
   useEffect(() => {
     const st = stageRef.current
     if (!st || !hasStage) return
-    const fit = () => Math.min((box.w - leftInset) / PAGE_SIZE, (box.h - topInset) / PAGE_SIZE) * 0.94
+    const fit = () => Math.min((box.w - leftInset) / page.w, (box.h - topInset) / page.h) * 0.94
     const prev = fitted.current
     if (prev && st.scaleX() !== prev.scale) {
       // The child has zoomed/panned: on a resize (e.g. the tool bar hiding) keep
@@ -113,18 +117,19 @@ export function ColoringBoard({ engine }: { engine: PaintEngine }) {
     } else {
       const s = fit()
       st.scale({ x: s, y: s })
-      st.position({ x: leftInset + (box.w - leftInset - PAGE_SIZE * s) / 2, y: topInset + (box.h - topInset - PAGE_SIZE * s) / 2 })
+      st.position({ x: leftInset + (box.w - leftInset - page.w * s) / 2, y: topInset + (box.h - topInset - page.h * s) / 2 })
       fitted.current = { w: box.w, h: box.h, scale: s }
     }
     st.batchDraw()
-  }, [box.w, box.h, hasStage, pageId, viewResetTick, topInset, leftInset])
+  }, [box.w, box.h, hasStage, pageId, page, viewResetTick, topInset, leftInset])
 
   useEffect(() => {
     viewport.stage = stageRef.current
+    viewport.page = page
     return () => {
       viewport.stage = null
     }
-  }, [hasStage])
+  }, [hasStage, page])
 
   useEffect(() => {
     const st = stageRef.current
@@ -169,8 +174,8 @@ export function ColoringBoard({ engine }: { engine: PaintEngine }) {
         >
           <Layer listening={false}>
             <Rect
-              width={PAGE_SIZE}
-              height={PAGE_SIZE}
+              width={page.w}
+              height={page.h}
               fill="#fff"
               cornerRadius={16}
               shadowColor="#7a5c3e"
@@ -181,7 +186,7 @@ export function ColoringBoard({ engine }: { engine: PaintEngine }) {
             {/* Mirror drawing: show where the mirror is (never saved). */}
             {mirror && (
               <Line
-                points={[PAGE_SIZE / 2, 0, PAGE_SIZE / 2, PAGE_SIZE]}
+                points={[page.w / 2, 0, page.w / 2, page.h]}
                 stroke="#4dd0e1"
                 strokeWidth={4}
                 dash={[24, 18]}
@@ -190,7 +195,7 @@ export function ColoringBoard({ engine }: { engine: PaintEngine }) {
             )}
             {/* Guide lines to draw over: on the paper, under the paint (never saved). */}
             {ghost && activeGuide && (
-              <Group scaleX={PAGE_SIZE / GUIDE_BOX} scaleY={PAGE_SIZE / GUIDE_BOX}>
+              <Group {...guideOnPage(page)}>
                 {ghost.steps.slice(0, activeGuide.step + 1).map((st, i) =>
                   (st.help ?? []).map((d, j) => (
                     <Path
@@ -221,10 +226,10 @@ export function ColoringBoard({ engine }: { engine: PaintEngine }) {
             )}
           </Layer>
           <Layer ref={paintLayer} listening={false}>
-            <KImage image={engine.paint} width={PAGE_SIZE} height={PAGE_SIZE} />
+            <KImage image={engine.paint} width={page.w} height={page.h} />
           </Layer>
           <Layer ref={liveLayer} listening={false}>
-            <KImage image={engine.live} width={PAGE_SIZE} height={PAGE_SIZE} />
+            <KImage image={engine.live} width={page.w} height={page.h} />
             <Shape
               perfectDrawEnabled={false}
               sceneFunc={(ctx) => {
@@ -241,15 +246,15 @@ export function ColoringBoard({ engine }: { engine: PaintEngine }) {
             <Rect
               ref={grainRef}
               visible={false}
-              width={PAGE_SIZE}
-              height={PAGE_SIZE}
+              width={page.w}
+              height={page.h}
               fillPatternImage={engine.grain as unknown as HTMLImageElement}
               fillPatternRepeat="repeat"
               globalCompositeOperation="destination-in"
             />
           </Layer>
           <Layer listening={false}>
-            <KImage image={engine.lineArt} width={PAGE_SIZE} height={PAGE_SIZE} />
+            <KImage image={engine.lineArt} width={page.w} height={page.h} />
           </Layer>
           <StickerLayer engine={engine} />
           <Layer ref={uiLayer} listening={false}>

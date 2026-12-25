@@ -1,3 +1,4 @@
+import type { PageBox } from './engine/regions'
 import { FAIRY_TALES, OTHER, VEHICLES } from './guidesThings'
 import { DIGIT_GUIDES, LETTER_GUIDES } from './letters'
 import { circle, dot, ellipse } from './shapes'
@@ -25,6 +26,13 @@ export interface Guide {
 }
 
 export const GUIDE_BOX = 1000
+
+/** Where the guide box goes on a page: as big as fits, in the middle. */
+export function guideOnPage({ w, h }: PageBox) {
+  const side = Math.min(w, h)
+  const scale = side / GUIDE_BOX
+  return { x: (w - side) / 2, y: (h - side) / 2, scaleX: scale, scaleY: scale }
+}
 
 const ANIMALS: Guide[] = [
   {
