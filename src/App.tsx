@@ -1,10 +1,14 @@
 import { useCallback, useEffect, useState } from 'react'
 import { PaintEngine } from './engine/PaintEngine'
+import { startNumberGame } from './numberGame'
+import { isNumberPage } from './numberPages'
 import { usePwaUpdate } from './pwa/usePwaUpdate'
 import { Persistence } from './storage/persistence'
 import { useBoard } from './store'
 import { ColoringBoard } from './ui/ColoringBoard'
 import { Gallery } from './ui/Gallery'
+import { NumberFinished } from './ui/NumberFinished'
+import { NumberPalette } from './ui/NumberPalette'
 import { PerfHud } from './ui/PerfHud'
 import { SettingsSheet } from './ui/SettingsSheet'
 import { SidePanel } from './ui/SidePanel'
@@ -34,6 +38,7 @@ export default function App() {
   }, [engine, settings.predictionMs])
 
   useEffect(() => persistence.start(), [persistence])
+  useEffect(() => startNumberGame(engine), [engine])
   // Debug handle for automated checks (only with ?perf).
   useEffect(() => {
     if (perfParam) (window as unknown as { __engine: PaintEngine }).__engine = engine
@@ -62,14 +67,28 @@ export default function App() {
     )
   }
 
+  const numbers = isNumberPage(pageId)
   return (
     <div className={`app ${side ? 'has-side' : ''}`}>
       <TopBar engine={engine} onHome={goHome} />
       <div className="board-row">
         <ColoringBoard engine={engine} />
-        {side && <SidePanel engine={engine} />}
+        {side &&
+          (numbers ? (
+            <aside className="side-panel" aria-label="Färger">
+              <NumberPalette />
+            </aside>
+          ) : (
+            <SidePanel engine={engine} />
+          ))}
       </div>
-      <BottomBar engine={engine} />
+      {!numbers && <BottomBar engine={engine} />}
+      {numbers && !side && (
+        <footer className="bar bottom">
+          <NumberPalette />
+        </footer>
+      )}
+      {numbers && <NumberFinished />}
       {showPerf && <PerfHud engine={engine} />}
     </div>
   )

@@ -1,6 +1,11 @@
 import type Konva from 'konva'
 import type { PaintEngine } from '../engine/PaintEngine'
+import { tapNumber } from '../numberGame'
+import { isNumberPage } from '../numberPages'
 import { BRUSH_SIZES, useBoard } from '../store'
+
+/** How near (screen px) a tap has to be to a small numbered area. */
+const NUMBER_REACH = 24
 
 const MIN_SCALE = 0.1
 const MAX_SCALE = 4
@@ -20,6 +25,7 @@ export interface InputCallbacks {
  *  - While the Pencil is down every touch is ignored (palm rejection).
  *  - Sticker tool: one pointer is left to Konva (drag / transform handles);
  *    two fingers still pinch-zoom the page.
+ *  - Paint by numbers: a tap fills an area. Fingers count when lifted, so a pinch never fills.
  */
 export function attachInput(el: HTMLElement, stage: Konva.Stage, engine: PaintEngine, cb: InputCallbacks) {
   let penSeen = false
@@ -69,8 +75,16 @@ export function attachInput(el: HTMLElement, stage: Konva.Stage, engine: PaintEn
     for (const node of stage.find('.sticker')) if (node.isDragging()) node.stopDrag()
   }
 
+  /** Paint by numbers: a finger that may still turn into a pinch. */
+  let numberTouch: { id: number; at: Pt } | null = null
+  const numberMode = () => isNumberPage(useBoard.getState().pageId)
+  const tapNumberAt = (pt: Pt) => {
+    const p = toPage(pt)
+    tapNumber(engine, p.x, p.y, NUMBER_REACH / stage.scaleX())
+  }
+
   const onDown = (e: PointerEvent) => {
-    const stickerMode = useBoard.getState().tool === 'sticker'
+    const stickerMode = !numberMode() && useBoard.getState().tool === 'sticker'
     // Not in sticker mode: Konva drags with mouse/touch events, and preventDefault
     // here would suppress the mouse ones. (touch-action: none still blocks scrolling.)
     if (!stickerMode) e.preventDefault()
@@ -82,6 +96,7 @@ export function attachInput(el: HTMLElement, stage: Konva.Stage, engine: PaintEn
       if (drawingId !== null && !drawingIsTouch) return
       touches.set(e.pointerId, pt)
       if (touches.size >= 2) {
+        numberTouch = null
         if (drawingIsTouch && drawingId !== null) {
           engine.cancelStroke()
           drawingId = null
@@ -93,6 +108,10 @@ export function attachInput(el: HTMLElement, stage: Konva.Stage, engine: PaintEn
       if (stickerMode) return
       if (penSeen) {
         panLast = pt
+        return
+      }
+      if (numberMode()) {
+        numberTouch = { id: e.pointerId, at: pt }
         return
       }
     } else {
@@ -111,6 +130,11 @@ export function attachInput(el: HTMLElement, stage: Konva.Stage, engine: PaintEn
     }
 
     if (drawingId !== null || stickerMode) return
+    if (numberMode()) {
+      numberTouch = null
+      tapNumberAt(pt)
+      return
+    }
     const st = useBoard.getState()
     const p = toPage(pt)
     if (st.tool === 'sticker') return
@@ -182,9 +206,13 @@ export function attachInput(el: HTMLElement, stage: Konva.Stage, engine: PaintEn
   }
 
   const onUp = (e: PointerEvent) => {
+    if (numberTouch?.id === e.pointerId) {
+      if (e.type === 'pointerup') tapNumberAt(numberTouch.at)
+      numberTouch = null
+    }
     if (e.pointerType === 'touch' && touches.delete(e.pointerId)) {
       if (touches.size < 2) pinch = null
-      const stickerMode = useBoard.getState().tool === 'sticker'
+      const stickerMode = !numberMode() && useBoard.getState().tool === 'sticker'
       panLast = touches.size === 1 && !stickerMode ? [...touches.values()][0] : null
     }
     if (e.pointerId === drawingId) {

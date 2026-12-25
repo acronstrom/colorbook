@@ -53,6 +53,8 @@ bilder därifrån själv.
 | `src/ui/Gallery.tsx` | Startsidan: kategorier, "Mina" (påbörjade) och bildkort med miniatyr |
 | `src/guides.ts`, `src/guidesThings.ts` | Lär dig rita: djur respektive fordon, sagor och annat, som steg |
 | `src/letters.ts`, `src/smallGlyphs.ts` | Lär dig skriva: A–Ö, 0–9 och a–ö som streck i skrivordning |
+| `src/numberPages.ts` | Måla efter siffror: färgerna och vilka ytor de hör till, per bild |
+| `src/numberGame.ts` | Måla efter siffror: placerar siffrorna, fyller vid tryck och ser vad som är klart |
 | `src/ui/GuidePanel.tsx` | Lär dig rita: stegen, pennan som visar strecken på pappret (`GuidePaperDemo.tsx`) eller i panelen (`GuideStrokes.tsx`) och uppläsning (`speech.ts`); `GuideFinished.tsx` leder vidare till nästa bokstav eller siffra |
 | `src/ui/Toolbar.tsx` | Verktyg, färger, storlekar, hem-knapp, spara |
 | `src/ui/NewPaperCard.tsx` | Nytt papper: A4 liggande, A4 stående eller kvadrat (formaten finns i `src/pages.ts`) |

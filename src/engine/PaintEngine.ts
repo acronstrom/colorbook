@@ -240,6 +240,9 @@ export class PaintEngine {
 
   get canUndo() { return this.undoStack.length > 0 }
   get canRedo() { return this.redoStack.length > 0 }
+  get regionMap() { return this.regions }
+  /** Committed colour (r, g, b, a) at a page pixel. */
+  paintAt(x: number, y: number) { return this.paintCtx.getImageData(x, y, 1, 1).data }
   get isReady() { return this.regions !== null }
   get activeStroke(): ActiveStrokeInfo | null {
     const s = this.stroke
