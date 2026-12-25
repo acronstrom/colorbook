@@ -704,6 +704,11 @@ button {
 }
 .new-paper .a4l { aspect-ratio: 1.414; }
 .new-paper .a4s { aspect-ratio: 0.707; }
+/* limited by the card's width, not its height */
+.new-paper-sheet.a4l {
+  width: 92%;
+  height: auto;
+}
 .new-paper .kvadrat { aspect-ratio: 1; }
 .new-paper > .card {
   /* the format buttons are placed from the picture's bottom edge */
@@ -807,6 +812,11 @@ button {
   font-size: 48px;
   font-weight: 800;
   line-height: 1;
+}
+/* sized so the letter is as tall as text next to it */
+.guide-sign {
+  height: 1.5em;
+  vertical-align: -0.5em;
 }
 .sign-emoji {
   position: absolute;

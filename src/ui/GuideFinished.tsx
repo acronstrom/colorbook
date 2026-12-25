@@ -1,5 +1,6 @@
 import { finishedText, guideById, nextSignGuide } from '../guides'
 import { useBoard } from '../store'
+import { GuideSign } from './GuideSign'
 import { speakStep } from './speech'
 
 /** After "Klar!" on a letter or digit: straight on to the next one, or stay on the paper. */
@@ -15,7 +16,7 @@ export function GuideFinished() {
     <div className="sheet-backdrop">
       <div className="sheet guide-finished" role="dialog" aria-label="Bra jobbat!">
         <div className="guide-finished-sign" aria-hidden="true">
-          🎉 {guide.sign} 🎉
+          🎉 <GuideSign guide={guide} /> 🎉
         </div>
         <h2>{finishedText(guide.id)}</h2>
         {next && (
@@ -26,7 +27,7 @@ export function GuideFinished() {
               startGuide(next.id)
             }}
           >
-            Nästa: {next.sign} {next.emoji}
+            Nästa: <GuideSign guide={next} /> {next.emoji}
           </button>
         )}
         <button className="guide-finished-stay" onClick={dismiss}>

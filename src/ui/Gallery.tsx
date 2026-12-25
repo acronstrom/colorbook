@@ -3,11 +3,18 @@ import { CATEGORIES, PAGES, categoryById, freePageTime, isFreePage, pageBoxOf, p
 import { useBoard } from '../store'
 import { savedGuide } from '../guideProgress'
 import { GUIDE_GROUPS, type Guide } from '../guides'
-import { DIGIT_GUIDES, LETTER_GUIDES } from '../letters'
+import { DIGIT_GUIDES, LETTER_GUIDES, SMALL_LETTER_GUIDES } from '../letters'
 import { GuideDrawing } from './GuidePanel'
+import { GuideSign } from './GuideSign'
 import { NewPaperCard } from './NewPaperCard'
 import { speakStep } from './speech'
 import { TrashIcon } from './icons'
+
+const SIGN_GROUPS = [
+  { title: 'Stora bokstäver', guides: LETTER_GUIDES },
+  { title: 'Små bokstäver', guides: SMALL_LETTER_GUIDES },
+  { title: 'Siffror', guides: DIGIT_GUIDES },
+]
 
 const ALL_FILTERS = [
   { id: 'all', title: 'Alla', icon: '✨', color: '#FFF8E1' },
@@ -127,20 +134,23 @@ export function Gallery({ onDeletePainting }: { onDeletePainting: (pageId: strin
             </button>
           </div>
           {guideTab === 'skriva' &&
-            [LETTER_GUIDES, DIGIT_GUIDES].map((guides, i) => (
-              <div key={i} className="grid signs">
-                {guides.map((g) => (
-                  <button
-                    key={g.id}
-                    className="card sign-card"
-                    onClick={() => openGuide(g)}
-                    aria-label={`Lär dig skriva ${g.sign}`}
-                  >
-                    {g.sign}
-                    {guides === LETTER_GUIDES && <span className="sign-emoji">{g.emoji}</span>}
-                  </button>
-                ))}
-              </div>
+            SIGN_GROUPS.map(({ title, guides }) => (
+              <section key={title}>
+                <h3 className="guide-group">{title}</h3>
+                <div className="grid signs">
+                  {guides.map((g) => (
+                    <button
+                      key={g.id}
+                      className="card sign-card"
+                      onClick={() => openGuide(g)}
+                      aria-label={`Lär dig skriva ${g.small ? 'lilla ' : ''}${g.sign}`}
+                    >
+                      <GuideSign guide={g} />
+                      {guides !== DIGIT_GUIDES && <span className="sign-emoji">{g.emoji}</span>}
+                    </button>
+                  ))}
+                </div>
+              </section>
             ))}
           {guideTab === 'rita' &&
             GUIDE_GROUPS.map((group) => (

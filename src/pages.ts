@@ -63,9 +63,9 @@ export const PAPER_FORMATS: { id: PaperFormat; label: string; box: PageBox }[] =
   { id: 'a4s', label: 'A4 stående', box: { w: 1720, h: 2432 } },
   { id: 'kvadrat', label: 'Kvadrat', box: SQUARE_PAGE },
 ]
-/** Ruled A4 for the writing guides (not offered as a blank paper). */
-const WRITING = 'skriv'
-const WRITING_PREFIX = `fritt-${WRITING}-`
+/** Ruled A4s for the writing guides (not offered as blank papers): for capitals and for small letters. */
+export type WritingPaper = 'skriv' | 'skrivsma'
+const WRITING_PAPERS: Record<WritingPaper, string> = { skriv: 'skrivpapper', skrivsma: 'skrivpapper-sma' }
 
 /**
  * Free drawings on blank paper: any number of them, id `fritt-<timestamp>` (square)
@@ -73,17 +73,25 @@ const WRITING_PREFIX = `fritt-${WRITING}-`
  */
 const FREE_PREFIX = 'fritt-'
 export const isFreePage = (id: string) => id.startsWith(FREE_PREFIX)
-export const newFreePageId = (format: PaperFormat | typeof WRITING = 'kvadrat') =>
+export const newFreePageId = (format: PaperFormat | WritingPaper = 'kvadrat') =>
   `${FREE_PREFIX}${format === 'kvadrat' ? '' : `${format}-`}${Date.now()}`
 /** When a free drawing was started, for sorting. */
 export const freePageTime = (id: string) => Number(id.slice(id.lastIndexOf('-') + 1))
+const isFormat = (id: string, format: string) => id.startsWith(`${FREE_PREFIX}${format}-`)
+/** Picture of the ruled paper a page is written on, if it is one. */
+const writingPaperOf = (id: string) => Object.entries(WRITING_PAPERS).find(([format]) => isFormat(id, format))?.[1]
 /** Raster size of any page. Everything but A4 papers is square. */
 export const pageBoxOf = (id: string): PageBox =>
-  id.startsWith(WRITING_PREFIX) ? PAPER_FORMATS[0].box : PAPER_FORMATS.find((f) => id.startsWith(`${FREE_PREFIX}${f.id}-`))?.box ?? SQUARE_PAGE
-const freePage = (id: string): Page =>
-  id.startsWith(WRITING_PREFIX)
-    ? { id, title: 'Skrivpapper', category: 'fritt', url: `${base}pages/skrivpapper.svg` }
-    : { id, title: 'Fritt papper', category: 'fritt', url: `${base}pages/blankt.svg` }
+  writingPaperOf(id) ? PAPER_FORMATS[0].box : (PAPER_FORMATS.find((f) => isFormat(id, f.id))?.box ?? SQUARE_PAGE)
+const freePage = (id: string): Page => {
+  const ruled = writingPaperOf(id)
+  return {
+    id,
+    title: ruled ? 'Skrivpapper' : 'Fritt papper',
+    category: 'fritt',
+    url: `${base}pages/${ruled ?? 'blankt'}.svg`,
+  }
+}
 
 /** Pages imported from the parent's own PDFs / images (see storage/library.ts). */
 const IMPORTED_PREFIX = 'bok-'

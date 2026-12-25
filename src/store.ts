@@ -211,7 +211,7 @@ export const useBoard = create<BoardState>()((set) => ({
   setGuideSmall: (guideSmall) => set({ guideSmall }),
   startGuide: (guideId) => {
     // Letters and digits are written on ruled paper.
-    const pageId = newFreePageId(guideById(guideId)?.sign ? 'skriv' : 'kvadrat')
+    const pageId = newFreePageId(guideById(guideId)?.paper)
     localStorage.setItem(LAST_PAGE_KEY, pageId)
     const guide = { id: guideId, step: 0 }
     saveGuide(pageId, guide)
