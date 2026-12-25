@@ -91,7 +91,7 @@ export function GuidePanel() {
   }
 
   return (
-    <div className="guide-panel" role="region" aria-label={`Rita en ${guide.title.toLowerCase()}`}>
+    <div className="guide-panel" role="region" aria-label={guide.sign ? `Skriv ${guide.sign}` : `Rita en ${guide.title.toLowerCase()}`}>
       <div className="guide-head">
         <strong>
           {guide.emoji} {guide.title}

@@ -2,7 +2,8 @@ import { useRef, useState } from 'react'
 import { CATEGORIES, PAGES, categoryById, isFreePage, newFreePageId, pageById, type Page } from '../pages'
 import { useBoard } from '../store'
 import { savedGuide } from '../guideProgress'
-import { GUIDES, guideById } from '../guides'
+import { GUIDES, guideById, type Guide } from '../guides'
+import { DIGIT_GUIDES, LETTER_GUIDES } from '../letters'
 import { GuideDrawing } from './GuidePanel'
 import { speak } from './speech'
 import { TrashIcon } from './icons'
@@ -33,7 +34,13 @@ export function Gallery({ onDeletePainting }: { onDeletePainting: (pageId: strin
     openBookId,
     setOpenBook,
     startGuide,
+    guideTab,
+    setGuideTab,
   } = useBoard()
+  const openGuide = (g: Guide) => {
+    speakStep(g.id, 0)
+    startGuide(g.id)
+  }
   // "Mina böcker" only once the parent has imported something.
   const FILTERS = ALL_FILTERS.filter((f) => f.id !== 'bocker' || importedPages.length > 0)
 
@@ -109,27 +116,57 @@ export function Gallery({ onDeletePainting }: { onDeletePainting: (pageId: strin
 
       {galleryFilter === 'fritt' && !inFolder && (
         <>
-          <h2 className="section-title">🖍️ Lär dig rita</h2>
-          <div className="grid guides">
-            {GUIDES.map((g) => (
-              <button
-                key={g.id}
-                className="card guide-card"
-                onClick={() => {
-                  speakStep(g.id, 0)
-                  startGuide(g.id)
-                }}
-                aria-label={`Lär dig rita: ${g.title}`}
-              >
-                <div className="card-img">
-                  <GuideDrawing guide={g} />
-                </div>
-                <span className="card-title">
-                  {g.emoji} {g.title}
-                </span>
-              </button>
-            ))}
+          <div className="guide-tabs" role="group" aria-label="Lär dig">
+            <button
+              className={guideTab === 'rita' ? 'active' : ''}
+              onClick={() => setGuideTab('rita')}
+              aria-pressed={guideTab === 'rita'}
+            >
+              🖍️ Lär dig rita
+            </button>
+            <button
+              className={guideTab === 'skriva' ? 'active' : ''}
+              onClick={() => setGuideTab('skriva')}
+              aria-pressed={guideTab === 'skriva'}
+            >
+              🔤 Lär dig skriva
+            </button>
           </div>
+          {guideTab === 'skriva' &&
+            [LETTER_GUIDES, DIGIT_GUIDES].map((guides, i) => (
+              <div key={i} className="grid signs">
+                {guides.map((g) => (
+                  <button
+                    key={g.id}
+                    className="card sign-card"
+                    onClick={() => openGuide(g)}
+                    aria-label={`Lär dig skriva ${g.sign}`}
+                  >
+                    {g.sign}
+                    {guides === LETTER_GUIDES && <span className="sign-emoji">{g.emoji}</span>}
+                  </button>
+                ))}
+              </div>
+            ))}
+          {guideTab === 'rita' && (
+            <div className="grid guides">
+              {GUIDES.map((g) => (
+                <button
+                  key={g.id}
+                  className="card guide-card"
+                  onClick={() => openGuide(g)}
+                  aria-label={`Lär dig rita: ${g.title}`}
+                >
+                  <div className="card-img">
+                    <GuideDrawing guide={g} />
+                  </div>
+                  <span className="card-title">
+                    {g.emoji} {g.title}
+                  </span>
+                </button>
+              ))}
+            </div>
+          )}
           <h2 className="section-title">✏️ Mina teckningar</h2>
         </>
       )}
