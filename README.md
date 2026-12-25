@@ -26,14 +26,14 @@ Appen är en PWA: den fungerar offline (alla målarbilder cachas) och kan lägga
 
 ## Föräldrainställningar
 
-Håll fingret på rubriken **"🎨 Vad vill du måla?"** i galleriet i 2 sekunder. Där finns
+Håll fingret på rubriken **"🎨 Vad vill du göra?"** på startsidan i 2 sekunder. Där finns
 förutsägelse av pennan (Av / Lite / Normal / Mycket) och en prestandamätare. Sparas på enheten.
 På datorn går det också med `?predict=<ms>` och `?perf` i adressen.
 
 ### Importera egna målarböcker
 
 I föräldrainställningarna: **📚 Importera PDF eller bilder**. Varje sida görs om till en
-målarbild (gråskala, vita marginaler beskurna) och hamnar under **📚 Mina böcker** i galleriet.
+målarbild (gråskala, vita marginaler beskurna) och hamnar under **Måla → 📚 Mina böcker**.
 Sidorna sparas bara i enhetens IndexedDB — de laddas aldrig upp och hamnar inte i repot, så
 köpta målarböcker kan användas utan att spridas. pdf.js laddas bara när man importerar.
 
@@ -50,7 +50,8 @@ bilder därifrån själv.
 | `src/engine/blend.ts` | Blanda-verktyget: smälter ihop färger som riktig målarfärg (gult + blått = grönt) |
 | `src/input/attachInput.ts` | Pencil/touch/mus: tryck, coalesced events, handflatsfilter, nyp-zoom, panorering |
 | `src/ui/ColoringBoard.tsx` | Konva-scenen: papper → färg → aktivt drag → linjer → hover-förhandsvisning |
-| `src/ui/Gallery.tsx` | Startsidan: kategorier, "Mina" (påbörjade) och bildkort med miniatyr |
+| `src/ui/Home.tsx`, `src/sections.ts` | Startsidan: "Fortsätt måla" och de sex valen |
+| `src/ui/Gallery.tsx` | Sidan för varje val: målarbilder med motiv, sifferbilder, guider och egna målningar |
 | `src/guides.ts`, `src/guidesThings.ts` | Lär dig rita: djur respektive fordon, sagor och annat, som steg |
 | `src/letters.ts`, `src/smallGlyphs.ts` | Lär dig skriva: A–Ö, 0–9 och a–ö som streck i skrivordning |
 | `src/numberPages.ts` | Måla efter siffror: färgerna och vilka ytor de hör till, per bild |

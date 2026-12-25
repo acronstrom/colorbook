@@ -121,4 +121,6 @@ export const pageById = (id: string): Page => {
     return importedPages.find((p) => p.id === id) ?? { id, title: 'Målarbok', category: 'bocker', url: '' }
   return PAGES.find((p) => p.id === id) ?? PAGES[0]
 }
+/** Subjects to choose between under "Måla". */
+export const SUBJECTS = CATEGORIES.filter((c) => c.id !== 'fritt' && c.id !== 'siffror')
 export const categoryById = (id: string) => CATEGORIES.find((c) => c.id === id)

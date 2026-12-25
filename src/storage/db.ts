@@ -49,10 +49,10 @@ db.version(2).stores({
   bookPages: 'id, bookId',
 })
 
-/** Load every thumbnail (not the big paint layers) for the page picker. */
+/** Load every thumbnail (not the big paint layers) for the page picker, last changed last. */
 export async function loadThumbs(): Promise<Record<string, Blob>> {
   const out: Record<string, Blob> = {}
-  await db.paintings.each((p) => {
+  await db.paintings.orderBy('updatedAt').each((p) => {
     out[p.pageId] = p.thumb
   })
   return out
