@@ -15,3 +15,14 @@ export const star = (cx: number, cy: number, r: number) =>
     const q = i % 2 ? r * 0.45 : r
     return `${i ? 'L' : 'M'}${Math.round(cx + Math.cos(a) * q)} ${Math.round(cy + Math.sin(a) * q)}`
   }).join(' ') + ' Z'
+
+/** A small circle, drawn from the top and counter-clockwise like an O. */
+export const ring = (cx: number, cy: number, r: number) => {
+  const k = r * 0.5523
+  return (
+    `M${cx} ${cy - r} C${cx - k} ${cy - r} ${cx - r} ${cy - k} ${cx - r} ${cy}` +
+    ` C${cx - r} ${cy + k} ${cx - k} ${cy + r} ${cx} ${cy + r}` +
+    ` C${cx + k} ${cy + r} ${cx + r} ${cy + k} ${cx + r} ${cy}` +
+    ` C${cx + r} ${cy - k} ${cx + k} ${cy - r} ${cx} ${cy - r}`
+  )
+}

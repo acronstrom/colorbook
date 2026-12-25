@@ -1,6 +1,5 @@
 import { useEffect } from 'react'
 import { finishedText, guideBox, guideById, type Guide } from '../guides'
-import { RULED_LINES } from '../letters'
 import { useBoard } from '../store'
 import { GuideFinished } from './GuideFinished'
 import { GuideStrokes } from './GuideStrokes'
@@ -38,8 +37,15 @@ export function GuideDrawing({
       strokeLinejoin="round"
       aria-hidden="true"
     >
-      {guide.sign &&
-        RULED_LINES.map((y) => <path key={`r${y}`} d={`M50 ${y}H${box.w - 50}`} stroke="#d5d5d5" strokeWidth={5} />)}
+      {guide.lines?.map(({ y, dashed }) => (
+        <path
+          key={`r${y}`}
+          d={`M50 ${y}H${box.w - 50}`}
+          stroke="#d5d5d5"
+          strokeWidth={5}
+          strokeDasharray={dashed ? '14 18' : undefined}
+        />
+      ))}
       {helpBefore.map((d, i) => (
         <path key={`h${i}`} d={d} stroke="#90a4ae" strokeWidth={8} strokeDasharray="24 20" />
       ))}

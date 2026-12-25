@@ -1,6 +1,7 @@
 import type { PageBox } from './engine/regions'
+import type { WritingPaper } from './pages'
 import { FAIRY_TALES, OTHER, VEHICLES } from './guidesThings'
-import { DIGIT_GUIDES, LETTER_GUIDES } from './letters'
+import { DIGIT_GUIDES, LETTER_GUIDES, SMALL_LETTER_GUIDES } from './letters'
 import { circle, dot, ellipse } from './shapes'
 
 /**
@@ -24,6 +25,10 @@ export interface Guide {
   sign?: string
   /** Size of the box the steps are drawn in, if not the square GUIDE_BOX. */
   box?: PageBox
+  /** Writing guides: a small letter, the ruled paper to write on, and where its lines are. */
+  small?: boolean
+  paper?: WritingPaper
+  lines?: { y: number; dashed?: boolean }[]
   steps: GuideStep[]
 }
 
@@ -530,13 +535,13 @@ export const GUIDE_GROUPS: { title: string; guides: Guide[] }[] = [
   { title: 'Mer att rita', guides: OTHER },
 ]
 
-const ALL_GUIDES = [...GUIDE_GROUPS.flatMap((g) => g.guides), ...LETTER_GUIDES, ...DIGIT_GUIDES]
+const ALL_GUIDES = [...GUIDE_GROUPS.flatMap((g) => g.guides), ...LETTER_GUIDES, ...SMALL_LETTER_GUIDES, ...DIGIT_GUIDES]
 
 export const guideById = (id: string) => ALL_GUIDES.find((g) => g.id === id) ?? null
 
 /** The letter or digit after this one; null after the last one and for drawings. */
 export function nextSignGuide(id: string): Guide | null {
-  for (const list of [LETTER_GUIDES, DIGIT_GUIDES]) {
+  for (const list of [LETTER_GUIDES, SMALL_LETTER_GUIDES, DIGIT_GUIDES]) {
     const i = list.findIndex((g) => g.id === id)
     if (i >= 0) return list[i + 1] ?? null
   }
@@ -546,7 +551,7 @@ export function nextSignGuide(id: string): Guide | null {
 /** What is said (and shown) when a letter or digit is done. */
 export function finishedText(id: string) {
   const next = nextSignGuide(id)
-  if (next) return `Bra jobbat! Vill du skriva ${next.sign} nu?`
+  if (next) return `Bra jobbat! Vill du skriva ${next.small ? 'lilla ' : ''}${next.sign} nu?`
   return `Bra jobbat! Det var den sista ${id.startsWith('siffra-') ? 'siffran' : 'bokstaven'}.`
 }
 

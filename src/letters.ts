@@ -1,14 +1,12 @@
 import type { Guide } from './guides'
+import { ring } from './shapes'
+import { SMALL_GLYPHS, type Glyph } from './smallGlyphs'
 
 /**
- * "Learn to write" guides: capital letters A–Ö and digits 0–9. Each character is a list
+ * "Learn to write" guides: letters A–Ö and a–ö and digits 0–9. Each character is a list
  * of strokes in writing order and direction, 500 units high. Only absolute M, L and C
- * commands, so the strokes can be scaled and moved (see `place`).
+ * commands, so the strokes can be scaled and moved (see `place`). Small letters: smallGlyphs.ts.
  */
-interface Glyph {
-  width: number
-  strokes: string[]
-}
 
 const O = 'M200 0 C90 0 20 110 20 250 C20 390 90 500 200 500 C310 500 380 390 380 250 C380 110 310 0 200 0'
 const P_BOWL = 'M40 0 L170 0 C340 0 340 260 170 260 L40 260'
@@ -23,16 +21,6 @@ const place = (d: string, sx: number, sy: number, dx: number, dy: number) =>
     (_, x: string, y: string) => `${Math.round((+x * sx + dx) * 10) / 10} ${Math.round((+y * sy + dy) * 10) / 10}`,
   )
 
-/** A small circle, drawn from the top and counter-clockwise like an O. */
-const ring = (cx: number, cy: number, r: number) => {
-  const k = r * 0.5523
-  return (
-    `M${cx} ${cy - r} C${cx - k} ${cy - r} ${cx - r} ${cy - k} ${cx - r} ${cy}` +
-    ` C${cx - r} ${cy + k} ${cx - k} ${cy + r} ${cx} ${cy + r}` +
-    ` C${cx + k} ${cy + r} ${cx + r} ${cy + k} ${cx + r} ${cy}` +
-    ` C${cx + r} ${cy - k} ${cx + k} ${cy - r} ${cx} ${cy - r}`
-  )
-}
 /** A letter made lower to leave room for a ring or dots above it. */
 const under = (strokes: string[], marks: string[]): Glyph => ({
   width: 400,
@@ -125,28 +113,41 @@ const GLYPHS: Record<string, Glyph> = {
   },
 }
 
-/** Writing guides are drawn on a ruled A4 (landscape): public/pages/skrivpapper.svg. */
-export const WRITING_BOX = { w: 1414, h: 1000 }
-/** Top line of each row; characters fill the row down to its bottom line. */
-const ROWS = [65, 375, 685]
-export const ROW_HEIGHT = 250
-/** Every y with a line, for the small picture in the guide panel. */
-export const RULED_LINES = ROWS.flatMap((y) => [y, y + ROW_HEIGHT])
+/** Writing guides are drawn on a ruled A4 (landscape), see WRITING_PAPERS in pages.ts. */
+const WRITING_BOX = { w: 1414, h: 1000 }
 /** Four places per row. */
 const SLOTS = [210, 541, 873, 1204]
 
-/** The character in one place on one row, exactly as high as the row. */
-const at = (sign: string, row: number, slot: number) => {
-  const { width, strokes } = GLYPHS[sign]
-  const scale = ROW_HEIGHT / 500
-  return strokes.map((d) => place(d, scale, scale, SLOTS[slot] - (width * scale) / 2, ROWS[row]))
+/** Row heights on a paper; its picture in public/pages has lines in the same places. */
+interface Rows {
+  /** Top line of each row. */
+  tops: number[]
+  /** From the top line to the base line. */
+  height: number
 }
+/** public/pages/skrivpapper.svg */
+const BIG_ROWS: Rows = { tops: [65, 375, 685], height: 250 }
+/** public/pages/skrivpapper-sma.svg: lower rows, with room for the tails of g, j, p, q and y. */
+const SMALL_ROWS: Rows = { tops: [60, 370, 680], height: 200 }
+
+const bigLines = BIG_ROWS.tops.flatMap((y) => [{ y }, { y: y + BIG_ROWS.height }])
+const smallLines = SMALL_ROWS.tops.flatMap((y) => [
+  { y },
+  { y: y + SMALL_ROWS.height / 2, dashed: true },
+  { y: y + SMALL_ROWS.height },
+])
+
 /** One to copy, three more on the same row, then a start on the other rows. */
-const writingSteps = (sign: string, say: [string, string, string]) => [
-  { say: say[0], paths: at(sign, 0, 0) },
-  { say: say[1], paths: [1, 2, 3].flatMap((slot) => at(sign, 0, slot)) },
-  { say: say[2], paths: [1, 2].flatMap((row) => at(sign, row, 0)) },
-]
+const writingSteps = ({ width, strokes }: Glyph, { tops, height }: Rows, say: [string, string, string]) => {
+  const scale = height / 500
+  const at = (row: number, slot: number) =>
+    strokes.map((d) => place(d, scale, scale, SLOTS[slot] - (width * scale) / 2, tops[row]))
+  return [
+    { say: say[0], paths: at(0, 0) },
+    { say: say[1], paths: [1, 2, 3].flatMap((slot) => at(0, slot)) },
+    { say: say[2], paths: [1, 2].flatMap((row) => at(row, 0)) },
+  ]
+}
 
 /** Letter, a word that starts with it, and its picture. */
 const LETTERS: [string, string, string][] = [
@@ -201,12 +202,36 @@ export const LETTER_GUIDES: Guide[] = LETTERS.map(([sign, word, emoji]) => ({
   sign,
   emoji,
   box: WRITING_BOX,
-  steps: writingSteps(sign, [
+  paper: 'skriv',
+  lines: bigLines,
+  steps: writingSteps(GLYPHS[sign], BIG_ROWS, [
     `${sign} som i ${word}. Titta på pennan och skriv ett ${sign} mellan linjerna.`,
     `Skriv tre ${sign} till på samma rad. Gör dem lika stora!`,
     `Skriv ett ${sign} först på varje rad. Skriv sedan egna ${sign} bredvid!`,
   ]),
 }))
+
+const TAILS = 'gjpqy'
+
+export const SMALL_LETTER_GUIDES: Guide[] = LETTERS.map(([capital, word, emoji]) => {
+  const sign = capital.toLowerCase()
+  const where = TAILS.includes(sign) ? 'Svansen går ner under linjen.' : 'Titta på pennan.'
+  return {
+    id: `liten-${sign}`,
+    title: sign,
+    sign,
+    small: true,
+    emoji,
+    box: WRITING_BOX,
+    paper: 'skrivsma',
+    lines: smallLines,
+    steps: writingSteps(SMALL_GLYPHS[sign], SMALL_ROWS, [
+      `Lilla ${sign}, som i ${word}. ${where} Skriv ett litet ${sign}.`,
+      `Skriv tre små ${sign} till på samma rad. Gör dem lika stora!`,
+      `Skriv ett litet ${sign} först på varje rad. Skriv sedan egna små ${sign} bredvid!`,
+    ]),
+  }
+})
 
 export const DIGIT_GUIDES: Guide[] = DIGITS.map(([one, many], n) => ({
   id: `siffra-${n}`,
@@ -214,7 +239,9 @@ export const DIGIT_GUIDES: Guide[] = DIGITS.map(([one, many], n) => ({
   sign: String(n),
   emoji: `${n}\uFE0F\u20E3`,
   box: WRITING_BOX,
-  steps: writingSteps(String(n), [
+  paper: 'skriv',
+  lines: bigLines,
+  steps: writingSteps(GLYPHS[n], BIG_ROWS, [
     `Det här är en ${one}. Titta på pennan och skriv en ${one} mellan linjerna.`,
     `Skriv tre ${many} till på samma rad. Gör dem lika stora!`,
     `Skriv en ${one} först på varje rad. Skriv sedan egna ${many} bredvid!`,
