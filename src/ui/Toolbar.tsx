@@ -1,7 +1,7 @@
 import { useState, type ReactNode } from 'react'
 import type { PaintEngine } from '../engine/PaintEngine'
 import type { MagicBrush, Tool } from '../engine/types'
-import { pageById } from '../pages'
+import { isFreePage, pageById } from '../pages'
 import { BRUSH_SIZES, useBoard } from '../store'
 import { ColorPalette } from './ColorPalette'
 import {
@@ -22,7 +22,7 @@ import {
   TrashIcon,
   UndoIcon,
 } from './icons'
-import { speakStep } from './speech'
+import { speak, speakStep } from './speech'
 import { StickerPalette } from './StickerPalette'
 import { useSidePanel } from './useMedia'
 
@@ -107,6 +107,7 @@ export function TopBar({ engine, onHome }: { engine: PaintEngine; onHome: () => 
           onClick={() => {
             if (!window.confirm('Börja om med bilden?')) return
             engine.clearAll()
+            useBoard.getState().setColorInside(false)
             // A "learn to draw" paper starts its guide over too.
             restartGuide()
             const { guide } = useBoard.getState()
@@ -133,6 +134,10 @@ export function BottomBar({ engine }: { engine: PaintEngine }) {
     setSizeIndex,
     insideLines,
     toggleInsideLines,
+    pageId,
+    colorInside,
+    setColorInside,
+    guideSound,
     magicBrush,
     setMagicBrush,
     mirror,
@@ -141,6 +146,8 @@ export function BottomBar({ engine }: { engine: PaintEngine }) {
     setToolbarHidden,
   } = useBoard()
   const stickerMode = tool === 'sticker'
+  const free = isFreePage(pageId)
+  const inside = free ? colorInside : insideLines
   const side = useSidePanel()
   /** Fun-brush picker above the magic button. */
   const [magicOpen, setMagicOpen] = useState(false)
@@ -219,10 +226,14 @@ export function BottomBar({ engine }: { engine: PaintEngine }) {
         )}
         {!stickerMode && (
           <button
-            className={`top-btn tool-btn c-inside ${insideLines ? 'selected' : 'off'}`}
-            onClick={toggleInsideLines}
-            aria-label="Håll dig innanför linjerna"
-            aria-pressed={insideLines}
+            className={`top-btn tool-btn c-inside ${inside ? 'selected' : 'off'}`}
+            onClick={() => {
+              if (!free) return toggleInsideLines()
+              if (guideSound) speak(inside ? 'Nu ritar du nya linjer.' : 'Nu målar du innanför dina linjer.')
+              setColorInside(!inside)
+            }}
+            aria-label={free ? 'Färglägg innanför mina linjer' : 'Håll dig innanför linjerna'}
+            aria-pressed={inside}
             title="Innanför linjerna"
           >
             <InsideLinesIcon color={color} />

@@ -10,6 +10,8 @@ export interface Painting {
   thumb: Blob
   /** Added later; missing on paintings saved before stickers existed. */
   stickers?: Sticker[]
+  /** Free drawings that have been coloured: the child's own outlines (alpha PNG). */
+  lines?: Blob
   updatedAt: number
 }
 

@@ -1,6 +1,15 @@
 import { getStroke, type StrokeOptions } from 'perfect-freehand'
 import { Blender, blendDiameter } from './blend'
 import {
+  copyLines,
+  linesFromPaint,
+  ownRegionMap,
+  pasteLines,
+  protectLines,
+  updatedLines,
+  type OwnLines,
+} from './ownLines'
+import {
   SQUARE_PAGE,
   buildRegionMap,
   buildRegionMask,
@@ -13,7 +22,14 @@ import { STICKER_SIZE, drawSticker } from './stickers'
 import type { Sticker, StrokeStyle } from './types'
 
 type Box = { x: number; y: number; w: number; h: number }
-type Patch = { x: number; y: number; before: ImageData; after: ImageData }
+type Patch = {
+  x: number
+  y: number
+  before: ImageData
+  after: ImageData
+  /** Free drawings: the box's own outlines, if they changed. */
+  lines?: { before: OwnLines; after: OwnLines }
+}
 /**
  * paint  – committed colour changed
  * live   – the stroke in progress changed (tail path or frozen chunks)
@@ -217,6 +233,17 @@ export class PaintEngine {
   private readonly snapshotCtx = this.snapshot.getContext('2d')!
   private regions: RegionMap | null = null
   private masks = new Map<number, RegionMask>()
+  /** Free drawings: what the child drew as outlines, to colour inside. Null on printed pages. */
+  private lines: OwnLines | null = null
+  /** The outlines changed since `regions` was built from them. */
+  private linesChanged = false
+  /** The outlines alone, to keep them visible while the eraser takes away colour. */
+  private keep: HTMLCanvasElement | null = null
+  /**
+   * Free drawings: something has been coloured inside the lines, so the outlines can no
+   * longer be read from the paint and have to be saved too.
+   */
+  colored = false
   private stroke: ActiveStroke | null = null
   private undoStack: Patch[] = []
   private redoStack: Patch[] = []
@@ -250,16 +277,21 @@ export class PaintEngine {
     return s ? { tool: s.style.tool, color: s.style.color, mask: s.immediate ? null : s.mask } : null
   }
 
-  /** Load a page's line art, optionally restoring a saved paint layer (PNG). */
-  async loadPage(url: string, size: PageBox, savedPaint?: Blob | null, savedStickers: Sticker[] = []) {
+  /**
+   * Load a page's line art, optionally restoring a saved paint layer (PNG). `own` is for
+   * free drawings, where the child's own outlines are the lines (saved once coloured).
+   */
+  async loadPage(url: string, size: PageBox, savedPaint?: Blob | null, savedStickers: Sticker[] = [], own?: { lines?: Blob }) {
     const token = ++this.loadToken
     this.regions = null
-    const [img, saved] = await Promise.all([
+    const [img, saved, savedLines] = await Promise.all([
       loadImage(url),
       savedPaint ? createImageBitmap(savedPaint).catch(() => null) : null,
+      own?.lines ? createImageBitmap(own.lines).catch(() => null) : null,
     ])
     if (token !== this.loadToken) {
       saved?.close()
+      savedLines?.close()
       return
     }
     const { w: W, h: H } = size
@@ -296,8 +328,21 @@ export class PaintEngine {
     this.paintCtx.clearRect(0, 0, W, H)
     if (saved) {
       this.paintCtx.drawImage(saved, 0, 0, W, H)
-      saved.close()
     }
+    this.lines = null
+    if (own) {
+      const from = savedLines ?? saved
+      if (from) {
+        scratch.clearRect(0, 0, W, H)
+        scratch.drawImage(from, 0, 0, W, H)
+        this.lines = linesFromPaint(scratch.getImageData(0, 0, W, H))
+      } else this.lines = new Uint8Array(W * H)
+    }
+    // (Not after "Börja om", which leaves no lines.)
+    this.colored = !!savedLines && !!this.lines?.includes(1)
+    this.linesChanged = this.lines !== null
+    saved?.close()
+    savedLines?.close()
     this.liveCtx.clearRect(0, 0, W, H)
     this.stickers = savedStickers.map((st) => ({ ...st }))
     this.undoStack = []
@@ -333,6 +378,7 @@ export class PaintEngine {
       stampIdx: 0,
       blend: style.tool === 'blend' ? this.startBlend(style, mask, mask2) : null,
     }
+    this.keep = this.lines && style.insideLines && style.tool === 'eraser' ? this.linesOnly() : null
     this.strokeStartTime = performance.now()
     this.frameCount = 0
     this.onChange('stroke')
@@ -374,12 +420,15 @@ export class PaintEngine {
         this.paintCtx.drawImage(this.live, d.x, d.y, d.w, d.h, d.x, d.y, d.w, d.h)
         this.liveCtx.clearRect(d.x, d.y, d.w, d.h)
       }
-      this.pushPatch({
+      const patch: Patch = {
         x: d.x,
         y: d.y,
         before: this.snapshotCtx.getImageData(d.x, d.y, d.w, d.h),
         after: this.paintCtx.getImageData(d.x, d.y, d.w, d.h),
-      })
+      }
+      if (s.style.insideLines) this.colorPatch(patch, !drawsOnPaint(s))
+      else this.linePatch(patch, s.style.tool !== 'blend')
+      this.pushPatch(patch)
     }
 
     const secs = Math.max((performance.now() - this.strokeStartTime) / 1000, 0.001)
@@ -523,6 +572,7 @@ export class PaintEngine {
       ctx.globalCompositeOperation = 'destination-out'
       ctx.fill(path)
       ctx.restore()
+      this.restoreLines(box)
       this.onChange('paint')
       return
     }
@@ -593,7 +643,9 @@ export class PaintEngine {
         if (side.flip) ctx.setTransform(-1, 0, 0, 1, this.page.w, 0)
         ctx.fill(path)
         ctx.restore()
-        s.dirty = union(s.dirty, side.flip ? flipBox(box, this.page.w) : box)
+        const erased = side.flip ? flipBox(box, this.page.w) : box
+        this.restoreLines(erased)
+        s.dirty = union(s.dirty, erased)
       }
       this.onChange('paint')
       return
@@ -774,6 +826,75 @@ export class PaintEngine {
     ctx.restore()
   }
 
+  // ---------- free drawings: colouring inside the child's own lines ----------
+
+  /** Find the areas between the child's own lines (done on the first use after a change). */
+  prepareOwnRegions() {
+    if (!this.lines || !this.linesChanged || !this.regions) return
+    this.regions = ownRegionMap(this.lines, this.page.w, this.page.h)
+    this.masks.clear()
+    this.linesChanged = false
+  }
+
+  /** New ink is outline; what was erased no longer is. */
+  private linePatch(p: Patch, add: boolean) {
+    if (!this.lines) return
+    const box = patchBox(p)
+    const before = copyLines(this.lines, this.page.w, box)
+    const after = updatedLines(before, p.before, p.after, add)
+    if (!after) return
+    p.lines = { before, after }
+    this.applyLines(p, after)
+  }
+
+  /** Colour (or erased colour) never touches the outlines. */
+  private colorPatch(p: Patch, under: boolean) {
+    if (!this.lines) return
+    this.colored = true
+    const part = copyLines(this.lines, this.page.w, patchBox(p))
+    if (protectLines(part, p.before, p.after, under)) this.paintCtx.putImageData(p.after, p.x, p.y)
+  }
+
+  private applyLines(p: Patch, part: OwnLines) {
+    if (!this.lines) return
+    pasteLines(this.lines, this.page.w, patchBox(p), part)
+    this.linesChanged = true
+  }
+
+  private linesMask() {
+    const { w: W, h: H } = this.page
+    const canvas = makeCanvas(W, H)
+    const ctx = canvas.getContext('2d')!
+    const img = ctx.createImageData(W, H)
+    this.lines?.forEach((v, i) => {
+      if (v) img.data[i * 4 + 3] = 255
+    })
+    ctx.putImageData(img, 0, 0)
+    return canvas
+  }
+
+  private linesOnly() {
+    const canvas = this.linesMask()
+    const ctx = canvas.getContext('2d')!
+    ctx.globalCompositeOperation = 'source-in'
+    ctx.drawImage(this.paint, 0, 0)
+    return canvas
+  }
+
+  private restoreLines(b: Box) {
+    if (!this.keep) return
+    const ctx = this.paintCtx
+    ctx.save()
+    ctx.globalCompositeOperation = 'destination-over'
+    ctx.drawImage(this.keep, b.x, b.y, b.w, b.h, b.x, b.y, b.w, b.h)
+    ctx.restore()
+  }
+
+  /** The outlines as a PNG, or null while they can be read from the paint. */
+  exportLinesBlob(): Promise<Blob> | null {
+    return this.lines && this.colored ? toBlob(this.linesMask(), 'image/png') : null
+  }
+
   // ---------- fill ----------
 
   fill(x: number, y: number, color: string) {
@@ -790,7 +911,9 @@ export class PaintEngine {
     t.drawImage(mask.canvas, 0, 0)
     this.paintCtx.drawImage(tmp, mask.x, mask.y)
 
-    this.pushPatch({ x: mask.x, y: mask.y, before, after: this.paintCtx.getImageData(mask.x, mask.y, w, h) })
+    const patch: Patch = { x: mask.x, y: mask.y, before, after: this.paintCtx.getImageData(mask.x, mask.y, w, h) }
+    this.colorPatch(patch, true)
+    this.pushPatch(patch)
     this.onChange('paint')
   }
 
@@ -801,6 +924,7 @@ export class PaintEngine {
     const p = this.undoStack.pop()
     if (!p) return
     this.paintCtx.putImageData(p.before, p.x, p.y)
+    if (p.lines) this.applyLines(p, p.lines.before)
     this.redoStack.push(p)
     this.revision++
     this.onChange('paint')
@@ -812,6 +936,7 @@ export class PaintEngine {
     const p = this.redoStack.pop()
     if (!p) return
     this.paintCtx.putImageData(p.after, p.x, p.y)
+    if (p.lines) this.applyLines(p, p.lines.after)
     this.undoStack.push(p)
     this.revision++
     this.onChange('paint')
@@ -822,7 +947,9 @@ export class PaintEngine {
     const { w: W, h: H } = this.page
     const before = this.paintCtx.getImageData(0, 0, W, H)
     this.paintCtx.clearRect(0, 0, W, H)
-    this.pushPatch({ x: 0, y: 0, before, after: this.paintCtx.getImageData(0, 0, W, H) })
+    const patch: Patch = { x: 0, y: 0, before, after: this.paintCtx.getImageData(0, 0, W, H) }
+    this.linePatch(patch, false)
+    this.pushPatch(patch)
     this.onChange('paint')
     if (this.stickers.length) {
       this.stickers = []
@@ -916,14 +1043,16 @@ export class PaintEngine {
 
   /** Region masks are cached (LRU) — building one for a big region can take tens of ms. */
   private maskAt(x: number, y: number): RegionMask | null {
+    this.prepareOwnRegions()
     if (!this.regions) return null
-    const id = regionAt(this.regions, x, y)
+    // A child's own lines are thick: look further for the area beside them.
+    const id = regionAt(this.regions, x, y, this.lines ? 40 : undefined)
     if (id < 0) return null
     let mask = this.masks.get(id)
     if (mask) {
       this.masks.delete(id)
     } else {
-      mask = buildRegionMask(this.regions, id)
+      mask = buildRegionMask(this.regions, id, this.lines ? 2 : undefined)
       if (this.masks.size >= MASK_CACHE_SIZE) this.masks.delete(this.masks.keys().next().value!)
     }
     this.masks.set(id, mask)
@@ -940,6 +1069,8 @@ interface Sparkle {
 
 /** Eraser and blend change the committed paint directly instead of drawing into `live`. */
 const drawsOnPaint = (s: ActiveStroke) => s.style.tool === 'eraser' || s.style.tool === 'blend'
+
+const patchBox = (p: Patch): Box => ({ x: p.x, y: p.y, w: p.before.width, h: p.before.height })
 
 const flipBox = (b: Box, pageW: number): Box => ({ x: pageW - b.x - b.w, y: b.y, w: b.w, h: b.h })
 

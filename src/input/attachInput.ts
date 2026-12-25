@@ -2,6 +2,7 @@ import type Konva from 'konva'
 import type { PaintEngine } from '../engine/PaintEngine'
 import { tapNumber } from '../numberGame'
 import { isNumberPage } from '../numberPages'
+import { isFreePage } from '../pages'
 import { BRUSH_SIZES, useBoard } from '../store'
 
 /** How near (screen px) a tap has to be to a small numbered area. */
@@ -159,7 +160,7 @@ export function attachInput(el: HTMLElement, stage: Konva.Stage, engine: PaintEn
         tool: st.tool,
         color: st.color,
         size: BRUSH_SIZES[st.sizeIndex],
-        insideLines: st.insideLines,
+        insideLines: isFreePage(st.pageId) ? st.colorInside : st.insideLines,
         pointerType: e.pointerType,
         magic: st.magicBrush,
         mirror: st.mirror,

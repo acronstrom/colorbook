@@ -47,6 +47,7 @@ bilder därifrån själv.
 |---|---|
 | `src/engine/regions.ts` | Delar upp linjebilden i slutna ytor (för fyllning och "innanför linjerna") |
 | `src/engine/PaintEngine.ts` | Bitmaps, penseldrag (perfect-freehand), fyllning, ångra/gör om, export |
+| `src/engine/ownLines.ts` | Fria teckningar: barnets egna konturer, så att man kan färglägga innanför dem (små glipor räknas som stängda) |
 | `src/engine/blend.ts` | Blanda-verktyget: smälter ihop färger som riktig målarfärg (gult + blått = grönt) |
 | `src/input/attachInput.ts` | Pencil/touch/mus: tryck, coalesced events, handflatsfilter, nyp-zoom, panorering |
 | `src/ui/ColoringBoard.tsx` | Konva-scenen: papper → färg → aktivt drag → linjer → hover-förhandsvisning |

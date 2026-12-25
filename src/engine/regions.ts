@@ -8,8 +8,8 @@ export interface PageBox {
 }
 export const SQUARE_PAGE: PageBox = { w: PAGE_SIZE, h: PAGE_SIZE }
 
-const LINE = -1
-const UNVISITED = -2
+export const LINE = -1
+export const UNVISITED = -2
 /** Pixels with alpha at or above this count as line art. */
 const LINE_ALPHA = 128
 
@@ -36,40 +36,52 @@ export interface RegionMask {
   bits: Uint8Array
 }
 
-export function buildRegionMap(img: ImageData): RegionMap {
-  const { width: W, height: H, data } = img
+/** Give each connected patch of UNVISITED pixels an id, from `firstId` on; returns the next free id. */
+export function labelEmpty(labels: Int32Array, W: number, H: number, firstId: number): number {
   const n = W * H
-  const labels = new Int32Array(n)
-  for (let i = 0; i < n; i++) labels[i] = data[i * 4 + 3] >= LINE_ALPHA ? LINE : UNVISITED
-
   const stack = new Int32Array(n)
-  const boxes: number[] = []
-  let count = 0
-
+  let next = firstId
   for (let start = 0; start < n; start++) {
     if (labels[start] !== UNVISITED) continue
-    const id = count++
-    let minX = W, minY = H, maxX = 0, maxY = 0
+    const id = next++
     let sp = 0
     stack[sp++] = start
     labels[start] = id
     while (sp > 0) {
       const p = stack[--sp]
       const x = p % W
-      const y = (p - x) / W
-      if (x < minX) minX = x
-      if (x > maxX) maxX = x
-      if (y < minY) minY = y
-      if (y > maxY) maxY = y
       if (x > 0 && labels[p - 1] === UNVISITED) { labels[p - 1] = id; stack[sp++] = p - 1 }
       if (x < W - 1 && labels[p + 1] === UNVISITED) { labels[p + 1] = id; stack[sp++] = p + 1 }
-      if (y > 0 && labels[p - W] === UNVISITED) { labels[p - W] = id; stack[sp++] = p - W }
-      if (y < H - 1 && labels[p + W] === UNVISITED) { labels[p + W] = id; stack[sp++] = p + W }
+      if (p >= W && labels[p - W] === UNVISITED) { labels[p - W] = id; stack[sp++] = p - W }
+      if (p < n - W && labels[p + W] === UNVISITED) { labels[p + W] = id; stack[sp++] = p + W }
     }
-    boxes.push(minX, minY, maxX, maxY)
   }
+  return next
+}
 
-  return { width: W, height: H, labels, bboxes: Int32Array.from(boxes), count }
+/** minX, minY, maxX, maxY of every region. */
+export function regionBoxes(labels: Int32Array, W: number, H: number, count: number): Int32Array {
+  const boxes = new Int32Array(count * 4)
+  for (let id = 0; id < count; id++) boxes.set([W, H, 0, 0], id * 4)
+  for (let y = 0, i = 0; y < H; y++) {
+    for (let x = 0; x < W; x++, i++) {
+      const k = labels[i] * 4
+      if (k < 0) continue
+      if (x < boxes[k]) boxes[k] = x
+      if (y < boxes[k + 1]) boxes[k + 1] = y
+      if (x > boxes[k + 2]) boxes[k + 2] = x
+      if (y > boxes[k + 3]) boxes[k + 3] = y
+    }
+  }
+  return boxes
+}
+
+export function buildRegionMap(img: ImageData): RegionMap {
+  const { width: W, height: H, data } = img
+  const labels = new Int32Array(W * H)
+  for (let i = 0; i < labels.length; i++) labels[i] = data[i * 4 + 3] >= LINE_ALPHA ? LINE : UNVISITED
+  const count = labelEmpty(labels, W, H, 0)
+  return { width: W, height: H, labels, bboxes: regionBoxes(labels, W, H, count), count }
 }
 
 /** Region under (x, y); if that is a line pixel, the nearest region within a few pixels. */
