@@ -1,5 +1,6 @@
 import { create } from 'zustand'
 import type { MagicBrush, Tool } from './engine/types'
+import { guideById } from './guides'
 import { originalGuideId, saveGuide, savedGuide } from './guideProgress'
 import { PAGES, PAPER_FORMATS, isKnownPage, newFreePageId, type Page, type PaperFormat } from './pages'
 import { PALETTES, paletteById } from './palettes'
@@ -106,6 +107,11 @@ interface BoardState {
   guideReplay: number
   replayGuide: () => void
   closeGuide: () => void
+  /** "Klar!": close the guide; for letters and digits also offer the next one. */
+  finishGuide: () => void
+  /** Letter or digit just finished, while the "next one?" card shows. */
+  guideFinished: string | null
+  dismissFinished: () => void
   /** Back to step 1 of the drawing's guide (also after it was closed); nothing if it has none. */
   restartGuide: () => void
   setGuideGhost: (on: boolean) => void
@@ -197,18 +203,19 @@ export const useBoard = create<BoardState>()((set) => ({
   openPage: (pageId) => {
     localStorage.setItem(LAST_PAGE_KEY, pageId)
     // A drawing started from a guide continues on the step where the child left it.
-    set({ pageId, view: 'paint', selectedSticker: null, guide: savedGuide(pageId), guideSmall: false })
+    set({ pageId, view: 'paint', selectedSticker: null, guide: savedGuide(pageId), guideSmall: false, guideFinished: null })
   },
   guide: null,
   guideGhost: true,
   guideSmall: false,
   setGuideSmall: (guideSmall) => set({ guideSmall }),
   startGuide: (guideId) => {
-    const pageId = newFreePageId()
+    // Letters and digits are written on ruled paper.
+    const pageId = newFreePageId(guideById(guideId)?.sign ? 'skriv' : 'kvadrat')
     localStorage.setItem(LAST_PAGE_KEY, pageId)
     const guide = { id: guideId, step: 0 }
     saveGuide(pageId, guide)
-    set({ pageId, view: 'paint', selectedSticker: null, guide, guideSmall: false })
+    set({ pageId, view: 'paint', selectedSticker: null, guide, guideSmall: false, guideFinished: null })
   },
   setGuideStep: (step) =>
     set((s) => {
@@ -224,6 +231,14 @@ export const useBoard = create<BoardState>()((set) => ({
       if (s.guide) saveGuide(s.pageId, { ...s.guide, closed: true })
       return { guide: null }
     }),
+  finishGuide: () =>
+    set((s) => {
+      if (!s.guide) return {}
+      saveGuide(s.pageId, { ...s.guide, closed: true })
+      return { guide: null, guideFinished: guideById(s.guide.id)?.sign ? s.guide.id : null }
+    }),
+  guideFinished: null,
+  dismissFinished: () => set({ guideFinished: null }),
   restartGuide: () =>
     set((s) => {
       const id = s.guide?.id ?? originalGuideId(s.pageId)

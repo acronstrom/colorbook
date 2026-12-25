@@ -22,16 +22,20 @@ export interface Guide {
   emoji: string
   /** Writing guides: the letter or digit itself. */
   sign?: string
+  /** Size of the box the steps are drawn in, if not the square GUIDE_BOX. */
+  box?: PageBox
   steps: GuideStep[]
 }
 
 export const GUIDE_BOX = 1000
 
-/** Where the guide box goes on a page: as big as fits, in the middle. */
-export function guideOnPage({ w, h }: PageBox) {
-  const side = Math.min(w, h)
-  const scale = side / GUIDE_BOX
-  return { x: (w - side) / 2, y: (h - side) / 2, scaleX: scale, scaleY: scale }
+const SQUARE_BOX: PageBox = { w: GUIDE_BOX, h: GUIDE_BOX }
+export const guideBox = (guide: Guide) => guide.box ?? SQUARE_BOX
+
+/** Where a guide's box goes on a page: as big as fits, in the middle. */
+export function guideOnPage(page: PageBox, box: PageBox) {
+  const scale = Math.min(page.w / box.w, page.h / box.h)
+  return { x: (page.w - box.w * scale) / 2, y: (page.h - box.h * scale) / 2, scaleX: scale, scaleY: scale }
 }
 
 const ANIMALS: Guide[] = [
@@ -529,6 +533,22 @@ export const GUIDE_GROUPS: { title: string; guides: Guide[] }[] = [
 const ALL_GUIDES = [...GUIDE_GROUPS.flatMap((g) => g.guides), ...LETTER_GUIDES, ...DIGIT_GUIDES]
 
 export const guideById = (id: string) => ALL_GUIDES.find((g) => g.id === id) ?? null
+
+/** The letter or digit after this one; null after the last one and for drawings. */
+export function nextSignGuide(id: string): Guide | null {
+  for (const list of [LETTER_GUIDES, DIGIT_GUIDES]) {
+    const i = list.findIndex((g) => g.id === id)
+    if (i >= 0) return list[i + 1] ?? null
+  }
+  return null
+}
+
+/** What is said (and shown) when a letter or digit is done. */
+export function finishedText(id: string) {
+  const next = nextSignGuide(id)
+  if (next) return `Bra jobbat! Vill du skriva ${next.sign} nu?`
+  return `Bra jobbat! Det var den sista ${id.startsWith('siffra-') ? 'siffran' : 'bokstaven'}.`
+}
 
 /** Every path of the steps up to and including `step` (0-based). */
 export const pathsUpTo = (guide: Guide, step: number) =>

@@ -1,6 +1,8 @@
 import { useEffect } from 'react'
-import { GUIDE_BOX, guideById, type Guide } from '../guides'
+import { finishedText, guideBox, guideById, type Guide } from '../guides'
+import { RULED_LINES } from '../letters'
 import { useBoard } from '../store'
+import { GuideFinished } from './GuideFinished'
 import { GuideStrokes } from './GuideStrokes'
 import { speak, stopSpeaking, useSpeechAvailable } from './speech'
 
@@ -27,14 +29,17 @@ export function GuideDrawing({
   const before = guide.steps.slice(0, step < 0 ? last + 1 : last).flatMap((s) => s.paths)
   // Construction shapes: only while following the steps, never on the finished picture.
   const helpBefore = step < 0 ? [] : guide.steps.slice(0, last).flatMap((s) => s.help ?? [])
+  const box = guideBox(guide)
   return (
     <svg
-      viewBox={`0 0 ${GUIDE_BOX} ${GUIDE_BOX}`}
+      viewBox={`0 0 ${box.w} ${box.h}`}
       fill="none"
       strokeLinecap="round"
       strokeLinejoin="round"
       aria-hidden="true"
     >
+      {guide.sign &&
+        RULED_LINES.map((y) => <path key={`r${y}`} d={`M50 ${y}H${box.w - 50}`} stroke="#d5d5d5" strokeWidth={5} />)}
       {helpBefore.map((d, i) => (
         <path key={`h${i}`} d={d} stroke="#90a4ae" strokeWidth={8} strokeDasharray="24 20" />
       ))}
@@ -57,7 +62,7 @@ export function GuideDrawing({
 
 /** Floating step-by-step panel over the paper while a guide is active. */
 export function GuidePanel() {
-  const { guide: active, guideGhost, setGuideGhost, setGuideStep, closeGuide } = useBoard()
+  const { guide: active, guideGhost, setGuideGhost, setGuideStep, closeGuide, finishGuide, guideFinished } = useBoard()
   const small = useBoard((s) => s.guideSmall)
   const setSmall = useBoard((s) => s.setGuideSmall)
   const sound = useBoard((s) => s.guideSound)
@@ -68,7 +73,8 @@ export function GuidePanel() {
   const guide = active ? guideById(active.id) : null
 
   // Read each new step aloud. Silent when the panel is shrunk, muted or closed.
-  const text = guide && active ? guide.steps[active.step].say : null
+  const text =
+    guide && active ? guide.steps[active.step].say : guideFinished ? finishedText(guideFinished) : null
   const talking = sound && canSpeak && !small
   useEffect(() => {
     // No cleanup here: it would cut off (and restart) what the tap itself just started.
@@ -77,7 +83,7 @@ export function GuidePanel() {
   }, [text, talking, replay])
   useEffect(() => stopSpeaking, [])
 
-  if (!active || !guide) return null
+  if (!active || !guide) return <GuideFinished />
 
   const step = active.step
   const total = guide.steps.length
@@ -151,7 +157,7 @@ export function GuidePanel() {
             ↻
           </button>
           {last ? (
-            <button className="guide-done" onClick={closeGuide}>
+            <button className="guide-done" onClick={finishGuide}>
               Klar! 🎉
             </button>
           ) : (

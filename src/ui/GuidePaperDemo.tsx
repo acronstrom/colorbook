@@ -2,7 +2,7 @@ import type Konva from 'konva'
 import { useLayoutEffect, useRef } from 'react'
 import { Group, Path } from 'react-konva'
 import type { PaintEngine } from '../engine/PaintEngine'
-import { guideOnPage, type GuideStep } from '../guides'
+import { guideBox, guideOnPage, type Guide } from '../guides'
 import { PENCIL, PENCIL_ANGLE, partialDash, playStrokes, prefersReducedMotion } from './strokeDemo'
 
 /** Leave the finished strokes for a moment before only the faint guide lines remain. */
@@ -13,7 +13,8 @@ const HOLD_MS = 700
  * Drawn on top of everything and never saved. It gives way as soon as the child starts
  * drawing. Remount (new key) to replay.
  */
-export function GuidePaperDemo({ engine, step }: { engine: PaintEngine; step: GuideStep }) {
+export function GuidePaperDemo({ engine, guide, stepIndex }: { engine: PaintEngine; guide: Guide; stepIndex: number }) {
+  const step = guide.steps[stepIndex]
   const rootRef = useRef<Konva.Group>(null)
   const penRef = useRef<Konva.Group>(null)
 
@@ -64,7 +65,7 @@ export function GuidePaperDemo({ engine, step }: { engine: PaintEngine; step: Gu
   }, [engine])
 
   return (
-    <Group ref={rootRef} visible={false} {...guideOnPage(engine.page)}>
+    <Group ref={rootRef} visible={false} {...guideOnPage(engine.page, guideBox(guide))}>
       {(step.help ?? []).map((d, i) => (
         <Path key={`h${i}`} name="stroke help" data={d} stroke="#ff7043" strokeWidth={6} />
       ))}
