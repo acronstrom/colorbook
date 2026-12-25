@@ -691,16 +691,25 @@ button {
   height: 100%;
   display: block;
   padding: 6%;
+  overflow: visible; /* the pencil may reach outside the picture */
 }
-.guide-new {
-  stroke-dasharray: 1;
-  stroke-dashoffset: 1;
-  animation: guide-draw 1.4s ease-out 0.15s forwards;
+.guide-text {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px;
 }
-@keyframes guide-draw {
-  to {
-    stroke-dashoffset: 0;
-  }
+.guide-sound {
+  flex-shrink: 0;
+  width: 44px;
+  height: 44px;
+  margin-top: 6px;
+  border-radius: 12px;
+  background: #f3e9dc;
+  font-size: 20px;
+}
+.guide-sound[aria-pressed='true'] {
+  background: #ffccbc;
 }
 .guide-say {
   margin: 0 0 10px;
@@ -716,7 +725,7 @@ button {
 }
 .guide-nav {
   display: grid;
-  grid-template-columns: 56px 1fr;
+  grid-template-columns: 52px 52px 1fr;
   gap: 8px;
 }
 .guide-nav button {
@@ -764,6 +773,18 @@ button {
 }
 .guide-mini-emoji {
   font-size: 30px;
+}
+/* Landscape: the panel is narrow; keep long names ("Dinosaurie") beside the buttons. */
+@media (orientation: landscape) {
+  .guide-head {
+    font-size: 16px;
+  }
+  .guide-head-btns {
+    gap: 4px;
+  }
+  .guide-head-btns button {
+    width: 38px;
+  }
 }
 /* Portrait: a low strip along the top (height = GUIDE_STRIP_H in ColoringBoard). */
 @media (orientation: portrait) {

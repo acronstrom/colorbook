@@ -51,6 +51,7 @@ bilder därifrån själv.
 | `src/input/attachInput.ts` | Pencil/touch/mus: tryck, coalesced events, handflatsfilter, nyp-zoom, panorering |
 | `src/ui/ColoringBoard.tsx` | Konva-scenen: papper → färg → aktivt drag → linjer → hover-förhandsvisning |
 | `src/ui/Gallery.tsx` | Startsidan: kategorier, "Mina" (påbörjade) och bildkort med miniatyr |
+| `src/ui/GuidePanel.tsx` | Lär dig rita: stegen, pennan som visar strecken (`GuideStrokes.tsx`) och uppläsning (`speech.ts`) |
 | `src/ui/Toolbar.tsx` | Verktyg, färger, storlekar, hem-knapp, spara |
 | `src/pwa/usePwaUpdate.ts` | Service worker-registrering och säker uppdatering |
 | `src/storage/` | Autosparning med Dexie (IndexedDB): färglagret som PNG + miniatyr per bild |

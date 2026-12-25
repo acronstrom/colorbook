@@ -103,6 +103,9 @@ interface BoardState {
   setGuideStep: (step: number) => void
   closeGuide: () => void
   setGuideGhost: (on: boolean) => void
+  /** Read the guide's steps aloud (kept on the device). */
+  guideSound: boolean
+  setGuideSound: (on: boolean) => void
   showGallery: () => void
   updateSettings: (patch: Partial<Settings>) => void
   setSettingsOpen: (open: boolean) => void
@@ -127,6 +130,8 @@ export interface LibraryBook {
 /** Picking a colour with a tool that has none (eraser, blend, stickers) switches to the pen. */
 const toolForColor = (tool: Tool): Tool =>
   tool === 'eraser' || tool === 'blend' || tool === 'sticker' ? 'pen' : tool
+
+const GUIDE_SOUND_KEY = 'colorbook.guideSound'
 
 const LAST_PAGE_KEY = 'colorbook.lastPage'
 const lastPage = localStorage.getItem(LAST_PAGE_KEY)
@@ -190,6 +195,11 @@ export const useBoard = create<BoardState>()((set) => ({
   setGuideStep: (step) => set((s) => (s.guide ? { guide: { ...s.guide, step } } : {})),
   closeGuide: () => set({ guide: null }),
   setGuideGhost: (guideGhost) => set({ guideGhost }),
+  guideSound: localStorage.getItem(GUIDE_SOUND_KEY) !== 'off',
+  setGuideSound: (guideSound) => {
+    localStorage.setItem(GUIDE_SOUND_KEY, guideSound ? 'on' : 'off')
+    set({ guideSound })
+  },
   showGallery: () => set({ view: 'gallery' }),
   updateSettings: (patch) =>
     set((s) => {

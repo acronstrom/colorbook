@@ -3,6 +3,7 @@ import { CATEGORIES, PAGES, categoryById, isFreePage, newFreePageId, pageById, t
 import { useBoard } from '../store'
 import { GUIDES } from '../guides'
 import { GuideDrawing } from './GuidePanel'
+import { speak } from './speech'
 import { TrashIcon } from './icons'
 
 const ALL_FILTERS = [
@@ -107,7 +108,10 @@ export function Gallery({ onDeletePainting }: { onDeletePainting: (pageId: strin
               <button
                 key={g.id}
                 className="card guide-card"
-                onClick={() => startGuide(g.id)}
+                onClick={() => {
+                  if (useBoard.getState().guideSound) speak(g.steps[0].say)
+                  startGuide(g.id)
+                }}
                 aria-label={`Lär dig rita: ${g.title}`}
               >
                 <div className="card-img">

@@ -1,20 +1,22 @@
+import { useEffect, useState } from 'react'
 import { GUIDE_BOX, guideById, type Guide } from '../guides'
 import { useBoard } from '../store'
+import { GuideStrokes } from './GuideStrokes'
+import { speak, stopSpeaking, useSpeechAvailable } from './speech'
 
 const INK = '#4a3b2f'
 const NEW = '#ff7043'
 
 /**
  * A guide drawing: the steps before `step` in soft ink, the current step in orange
- * (drawn in with a little animation). step = -1 shows the finished drawing.
+ * (drawn stroke by stroke by a pencil). step = -1 shows the finished drawing.
+ * Change `replay` to draw the current step again.
  */
-export function GuideDrawing({ guide, step = -1 }: { guide: Guide; step?: number }) {
+export function GuideDrawing({ guide, step = -1, replay = 0 }: { guide: Guide; step?: number; replay?: number }) {
   const last = step < 0 ? guide.steps.length - 1 : step
   const before = guide.steps.slice(0, step < 0 ? last + 1 : last).flatMap((s) => s.paths)
-  const now = step < 0 ? [] : guide.steps[last].paths
   // Construction shapes: only while following the steps, never on the finished picture.
   const helpBefore = step < 0 ? [] : guide.steps.slice(0, last).flatMap((s) => s.help ?? [])
-  const helpNow = step < 0 ? [] : (guide.steps[last].help ?? [])
   return (
     <svg
       viewBox={`0 0 ${GUIDE_BOX} ${GUIDE_BOX}`}
@@ -26,16 +28,18 @@ export function GuideDrawing({ guide, step = -1 }: { guide: Guide; step?: number
       {helpBefore.map((d, i) => (
         <path key={`h${i}`} d={d} stroke="#90a4ae" strokeWidth={8} strokeDasharray="24 20" />
       ))}
-      {helpNow.map((d, i) => (
-        <path key={`hn${last}-${i}`} d={d} stroke={NEW} strokeWidth={10} strokeDasharray="24 20" opacity={0.8} />
-      ))}
       {before.map((d, i) => (
         <path key={i} d={d} stroke={INK} strokeWidth={step < 0 ? 16 : 13} opacity={step < 0 ? 1 : 0.4} />
       ))}
-      {now.map((d, i) => (
-        // key includes the step so the draw-in animation restarts on every step
-        <path key={`${last}-${i}`} className="guide-new" d={d} stroke={NEW} strokeWidth={20} pathLength={1} />
-      ))}
+      {step >= 0 && (
+        // The key restarts the animation on every step and replay.
+        <GuideStrokes
+          key={`${guide.id}-${last}-${replay}`}
+          paths={guide.steps[last].paths}
+          help={guide.steps[last].help ?? []}
+          color={NEW}
+        />
+      )}
     </svg>
   )
 }
@@ -45,7 +49,20 @@ export function GuidePanel() {
   const { guide: active, guideGhost, setGuideGhost, setGuideStep, closeGuide } = useBoard()
   const small = useBoard((s) => s.guideSmall)
   const setSmall = useBoard((s) => s.setGuideSmall)
+  const sound = useBoard((s) => s.guideSound)
+  const setSound = useBoard((s) => s.setGuideSound)
+  const canSpeak = useSpeechAvailable()
+  const [replay, setReplay] = useState(0)
   const guide = active ? guideById(active.id) : null
+
+  // Read each new step aloud. Silent when the panel is shrunk, muted or closed.
+  const text = guide && active ? guide.steps[active.step].say : null
+  const talking = sound && canSpeak && !small
+  useEffect(() => {
+    if (text && talking) speak(text)
+    return stopSpeaking
+  }, [text, talking, replay])
+
   if (!active || !guide) return null
 
   const step = active.step
@@ -86,18 +103,37 @@ export function GuidePanel() {
         </span>
       </div>
       <div className="guide-pic">
-        <GuideDrawing guide={guide} step={step} />
+        <GuideDrawing guide={guide} step={step} replay={replay} />
       </div>
       <div className="guide-body">
-        <p className="guide-say">
-          <small>
-            Steg {step + 1} av {total}
-          </small>
-          {guide.steps[step].say}
-        </p>
+        <div className="guide-text">
+          <p className="guide-say">
+            <small>
+              Steg {step + 1} av {total}
+            </small>
+            {guide.steps[step].say}
+          </p>
+          {canSpeak && (
+            <button
+              className="guide-sound"
+              onClick={() => {
+                if (!sound) speak(guide.steps[step].say)
+                setSound(!sound)
+              }}
+              aria-label="Läs upp stegen"
+              aria-pressed={sound}
+              title="Läs upp stegen"
+            >
+              {sound ? '🔊' : '🔇'}
+            </button>
+          )}
+        </div>
         <div className="guide-nav">
           <button disabled={step === 0} onClick={() => setGuideStep(step - 1)} aria-label="Förra steget">
             ◀
+          </button>
+          <button onClick={() => setReplay(replay + 1)} aria-label="Visa steget igen" title="Visa igen">
+            ↻
           </button>
           {last ? (
             <button className="guide-done" onClick={closeGuide}>
