@@ -548,8 +548,9 @@ export function nextSignGuide(id: string): Guide | null {
   return null
 }
 
-/** What is said (and shown) when a letter or digit is done. */
+/** What is said (and shown) when a guide is done. */
 export function finishedText(id: string) {
+  if (!guideById(id)?.sign) return 'Så fint! Vill du färglägga nu?'
   const next = nextSignGuide(id)
   if (next) return `Bra jobbat! Vill du skriva ${next.small ? 'lilla ' : ''}${next.sign} nu?`
   return `Bra jobbat! Det var den sista ${id.startsWith('siffra-') ? 'siffran' : 'bokstaven'}.`

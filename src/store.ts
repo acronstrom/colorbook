@@ -89,6 +89,12 @@ interface BoardState {
   setCustomColor: (color: string) => void
   setSizeIndex: (i: number) => void
   toggleInsideLines: () => void
+  /**
+   * The same for free drawings, but off until the child wants to colour: then what is
+   * painted stays inside (and never covers) the lines they have drawn.
+   */
+  colorInside: boolean
+  setColorInside: (on: boolean) => void
   /** Which fun brush the magic tool uses. */
   magicBrush: MagicBrush
   /** Pick a fun brush (also selects the magic tool). */
@@ -112,9 +118,9 @@ interface BoardState {
   guideReplay: number
   replayGuide: () => void
   closeGuide: () => void
-  /** "Klar!": close the guide; for letters and digits also offer the next one. */
+  /** "Klar!": close the guide and offer the next letter or digit, or to colour the drawing. */
   finishGuide: () => void
-  /** Letter or digit just finished, while the "next one?" card shows. */
+  /** Guide just finished, while the "what now?" card shows. */
   guideFinished: string | null
   dismissFinished: () => void
   /** Back to step 1 of the drawing's guide (also after it was closed); nothing if it has none. */
@@ -208,6 +214,8 @@ export const useBoard = create<BoardState>()((set) => ({
       return { customColor, color: customColor, tool: toolForColor(s.tool) }
     }),
   setSizeIndex: (sizeIndex) => set({ sizeIndex }),
+  colorInside: false,
+  setColorInside: (colorInside) => set({ colorInside }),
   toggleInsideLines: () => set((s) => ({ insideLines: !s.insideLines })),
   magicBrush: 'rainbow',
   setMagicBrush: (magicBrush) => set({ magicBrush, tool: 'magic', selectedSticker: null }),
@@ -224,7 +232,7 @@ export const useBoard = create<BoardState>()((set) => ({
       guideSmall: false,
       guideFinished: null,
       // Filled in when the page has loaded; the same page is not loaded again.
-      ...(pageId === s.pageId ? {} : { numberSpots: [], numberDone: [] }),
+      ...(pageId === s.pageId ? {} : { numberSpots: [], numberDone: [], colorInside: false }),
       numberChoice: 0,
       numberHint: null,
       numberFinished: false,
@@ -240,7 +248,15 @@ export const useBoard = create<BoardState>()((set) => ({
     localStorage.setItem(LAST_PAGE_KEY, pageId)
     const guide = { id: guideId, step: 0 }
     saveGuide(pageId, guide)
-    set({ pageId, view: 'paint', selectedSticker: null, guide, guideSmall: false, guideFinished: null })
+    set({
+      pageId,
+      view: 'paint',
+      selectedSticker: null,
+      guide,
+      guideSmall: false,
+      guideFinished: null,
+      colorInside: false,
+    })
   },
   setGuideStep: (step) =>
     set((s) => {
@@ -260,7 +276,7 @@ export const useBoard = create<BoardState>()((set) => ({
     set((s) => {
       if (!s.guide) return {}
       saveGuide(s.pageId, { ...s.guide, closed: true })
-      return { guide: null, guideFinished: guideById(s.guide.id)?.sign ? s.guide.id : null }
+      return { guide: null, guideFinished: s.guide.id }
     }),
   guideFinished: null,
   dismissFinished: () => set({ guideFinished: null }),

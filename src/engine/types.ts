@@ -8,7 +8,7 @@ export interface StrokeStyle {
   color: string
   /** Brush diameter in page pixels. */
   size: number
-  /** Clip the stroke to the region where it started. */
+  /** Clip the stroke to the region where it started. In free drawings: colour, not outline. */
   insideLines: boolean
   /** 'pen' | 'mouse' | 'touch' — decides whether real pressure is used. */
   pointerType: string

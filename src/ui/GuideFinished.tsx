@@ -3,11 +3,12 @@ import { useBoard } from '../store'
 import { GuideSign } from './GuideSign'
 import { speakStep } from './speech'
 
-/** After "Klar!" on a letter or digit: straight on to the next one, or stay on the paper. */
+/** After "Klar!": on to the next letter or digit, or colour the drawing; or stay on the paper. */
 export function GuideFinished() {
   const finished = useBoard((s) => s.guideFinished)
   const dismiss = useBoard((s) => s.dismissFinished)
   const startGuide = useBoard((s) => s.startGuide)
+  const setColorInside = useBoard((s) => s.setColorInside)
   const guide = finished ? guideById(finished) : null
   if (!guide) return null
   const next = nextSignGuide(guide.id)
@@ -16,9 +17,22 @@ export function GuideFinished() {
     <div className="sheet-backdrop">
       <div className="sheet guide-finished" role="dialog" aria-label="Bra jobbat!">
         <div className="guide-finished-sign" aria-hidden="true">
-          🎉 <GuideSign guide={guide} /> 🎉
+          🎉 {guide.sign ? <GuideSign guide={guide} /> : guide.emoji} 🎉
         </div>
         <h2>{finishedText(guide.id)}</h2>
+        {!guide.sign && (
+          <button
+            className="guide-finished-next"
+            onClick={() => {
+              const { tool, setTool } = useBoard.getState()
+              if (tool === 'eraser' || tool === 'sticker') setTool('pen')
+              setColorInside(true)
+              dismiss()
+            }}
+          >
+            Färglägg 🎨
+          </button>
+        )}
         {next && (
           <button
             className="guide-finished-next"

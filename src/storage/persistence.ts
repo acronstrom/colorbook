@@ -1,6 +1,6 @@
 import type { PaintEngine } from '../engine/PaintEngine'
 import { saveGuide } from '../guideProgress'
-import { PAGES, isImportedPage, pageBoxOf, pageById } from '../pages'
+import { PAGES, isFreePage, isImportedPage, pageBoxOf, pageById } from '../pages'
 import { useBoard } from '../store'
 import { db, loadThumbs } from './db'
 import { importedPageUrl, loadLibrary } from './library'
@@ -72,11 +72,21 @@ export class Persistence {
         return
       }
       try {
-        await this.engine.loadPage(url, pageBoxOf(pageId), saved?.paint, saved?.stickers)
+        await this.engine.loadPage(
+          url,
+          pageBoxOf(pageId),
+          saved?.paint,
+          saved?.stickers,
+          isFreePage(pageId) ? { lines: saved?.lines } : undefined,
+        )
       } finally {
         if (url.startsWith('blob:')) URL.revokeObjectURL(url)
       }
-      if (this.currentPageId === pageId) this.savedRevision = this.engine.revision
+      if (this.currentPageId === pageId) {
+        this.savedRevision = this.engine.revision
+        // A drawing being coloured opens ready to colour on.
+        if (this.engine.colored) useBoard.setState({ colorInside: true })
+      }
     } finally {
       if (this.currentPageId === pageId) this.loading = false
     }
@@ -125,11 +135,19 @@ export class Persistence {
     const revision = this.engine.revision
     const stickers = this.engine.stickers.map((st) => ({ ...st }))
     try {
-      const [paint, thumb] = await Promise.all([
+      const [paint, thumb, lines] = await Promise.all([
         this.engine.exportPaintBlob(),
         this.engine.exportThumbBlob(),
+        this.engine.exportLinesBlob(),
       ])
-      await db.paintings.put({ pageId, paint, thumb, stickers, updatedAt: Date.now() })
+      await db.paintings.put({
+        pageId,
+        paint,
+        thumb,
+        stickers,
+        ...(lines ? { lines } : {}),
+        updatedAt: Date.now(),
+      })
       if (this.currentPageId === pageId) this.savedRevision = revision
       useBoard.getState().setThumb(pageId, thumb)
     } catch (err) {

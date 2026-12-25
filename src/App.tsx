@@ -41,6 +41,11 @@ export default function App() {
 
   useEffect(() => persistence.start(), [persistence])
   useEffect(() => startNumberGame(engine), [engine])
+  // Find the areas right away, so the first stroke doesn't have to wait.
+  const colorInside = useBoard((s) => s.colorInside)
+  useEffect(() => {
+    if (colorInside) engine.prepareOwnRegions()
+  }, [engine, colorInside])
   // Debug handle for automated checks (only with ?perf).
   useEffect(() => {
     if (perfParam) (window as unknown as { __engine: PaintEngine }).__engine = engine
