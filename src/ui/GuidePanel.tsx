@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect } from 'react'
 import { GUIDE_BOX, guideById, type Guide } from '../guides'
 import { useBoard } from '../store'
 import { GuideStrokes } from './GuideStrokes'
@@ -9,10 +9,20 @@ const NEW = '#ff7043'
 
 /**
  * A guide drawing: the steps before `step` in soft ink, the current step in orange
- * (drawn stroke by stroke by a pencil). step = -1 shows the finished drawing.
- * Change `replay` to draw the current step again.
+ * (drawn stroke by stroke by a pencil if `animate`). step = -1 shows the finished
+ * drawing. Change `replay` to draw the current step again.
  */
-export function GuideDrawing({ guide, step = -1, replay = 0 }: { guide: Guide; step?: number; replay?: number }) {
+export function GuideDrawing({
+  guide,
+  step = -1,
+  replay = 0,
+  animate = false,
+}: {
+  guide: Guide
+  step?: number
+  replay?: number
+  animate?: boolean
+}) {
   const last = step < 0 ? guide.steps.length - 1 : step
   const before = guide.steps.slice(0, step < 0 ? last + 1 : last).flatMap((s) => s.paths)
   // Construction shapes: only while following the steps, never on the finished picture.
@@ -38,6 +48,7 @@ export function GuideDrawing({ guide, step = -1, replay = 0 }: { guide: Guide; s
           paths={guide.steps[last].paths}
           help={guide.steps[last].help ?? []}
           color={NEW}
+          animate={animate}
         />
       )}
     </svg>
@@ -52,7 +63,8 @@ export function GuidePanel() {
   const sound = useBoard((s) => s.guideSound)
   const setSound = useBoard((s) => s.setGuideSound)
   const canSpeak = useSpeechAvailable()
-  const [replay, setReplay] = useState(0)
+  const replay = useBoard((s) => s.guideReplay)
+  const replayGuide = useBoard((s) => s.replayGuide)
   const guide = active ? guideById(active.id) : null
 
   // Read each new step aloud. Silent when the panel is shrunk, muted or closed.
@@ -103,7 +115,8 @@ export function GuidePanel() {
         </span>
       </div>
       <div className="guide-pic">
-        <GuideDrawing guide={guide} step={step} replay={replay} />
+        {/* With the lines shown on the paper, the pencil draws there instead. */}
+        <GuideDrawing guide={guide} step={step} replay={replay} animate={!guideGhost} />
       </div>
       <div className="guide-body">
         <div className="guide-text">
@@ -132,7 +145,7 @@ export function GuidePanel() {
           <button disabled={step === 0} onClick={() => setGuideStep(step - 1)} aria-label="Förra steget">
             ◀
           </button>
-          <button onClick={() => setReplay(replay + 1)} aria-label="Visa steget igen" title="Visa igen">
+          <button onClick={() => replayGuide()} aria-label="Visa steget igen" title="Visa igen">
             ↻
           </button>
           {last ? (

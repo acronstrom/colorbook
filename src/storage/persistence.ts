@@ -1,4 +1,5 @@
 import type { PaintEngine } from '../engine/PaintEngine'
+import { saveGuide } from '../guideProgress'
 import { PAGES, isImportedPage, pageById } from '../pages'
 import { useBoard } from '../store'
 import { db, loadThumbs } from './db'
@@ -89,6 +90,7 @@ export class Persistence {
     await this.flush()
     if (this.currentPageId === pageId) this.currentPageId = null
     await db.paintings.delete(pageId)
+    saveGuide(pageId, null)
     const st = useBoard.getState()
     st.removeThumbs([pageId])
     if (st.pageId === pageId) useBoard.setState({ pageId: PAGES[0].id })

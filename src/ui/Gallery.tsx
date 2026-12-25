@@ -1,10 +1,17 @@
 import { useRef, useState } from 'react'
 import { CATEGORIES, PAGES, categoryById, isFreePage, newFreePageId, pageById, type Page } from '../pages'
 import { useBoard } from '../store'
-import { GUIDES } from '../guides'
+import { savedGuide } from '../guideProgress'
+import { GUIDES, guideById } from '../guides'
 import { GuideDrawing } from './GuidePanel'
 import { speak } from './speech'
 import { TrashIcon } from './icons'
+
+/** iOS only allows speech started by the tap itself, so the first words are spoken here. */
+function speakStep(guideId: string, step: number) {
+  const say = guideById(guideId)?.steps[step].say
+  if (say && useBoard.getState().guideSound) speak(say)
+}
 
 const ALL_FILTERS = [
   { id: 'all', title: 'Alla', icon: '✨', color: '#FFF8E1' },
@@ -109,7 +116,7 @@ export function Gallery({ onDeletePainting }: { onDeletePainting: (pageId: strin
                 key={g.id}
                 className="card guide-card"
                 onClick={() => {
-                  if (useBoard.getState().guideSound) speak(g.steps[0].say)
+                  speakStep(g.id, 0)
                   startGuide(g.id)
                 }}
                 aria-label={`Lär dig rita: ${g.title}`}
@@ -174,7 +181,11 @@ export function Gallery({ onDeletePainting }: { onDeletePainting: (pageId: strin
             <button
               className="card"
               style={{ background: categoryById(p.category)?.color }}
-              onClick={() => openPage(p.id)}
+              onClick={() => {
+                const guide = savedGuide(p.id)
+                if (guide) speakStep(guide.id, guide.step)
+                openPage(p.id)
+              }}
               aria-label={p.title}
             >
               <div className="card-img">
