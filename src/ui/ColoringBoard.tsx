@@ -14,6 +14,8 @@ import { viewport } from './viewport'
 
 /** Height of the guide panel strip in portrait (keep in sync with index.css). */
 const GUIDE_STRIP_H = 190
+/** Width the guide panel takes on the left in landscape (keep in sync with index.css). */
+const GUIDE_SIDE_W = 268
 
 // Cap at 2: a 3× iPad canvas costs a lot of fill-rate for no visible gain.
 Konva.pixelRatio = Math.min(window.devicePixelRatio || 1, 2)
@@ -47,6 +49,8 @@ export function ColoringBoard({ engine }: { engine: PaintEngine }) {
   const guideSmall = useBoard((s) => s.guideSmall)
   const guideOpen = !!activeGuide && !guideSmall
   const topInset = guideOpen && box.h > box.w ? GUIDE_STRIP_H : 0
+  // Landscape: the panel is on the left; centre the page in the space beside it.
+  const leftInset = guideOpen && box.w >= box.h ? GUIDE_SIDE_W : 0
   const hasStage = box.w > 0 && box.h > 0
 
   useLayoutEffect(() => {
@@ -99,7 +103,7 @@ export function ColoringBoard({ engine }: { engine: PaintEngine }) {
   useEffect(() => {
     const st = stageRef.current
     if (!st || !hasStage) return
-    const fit = () => Math.min(box.w / PAGE_SIZE, (box.h - topInset) / PAGE_SIZE) * 0.94
+    const fit = () => Math.min((box.w - leftInset) / PAGE_SIZE, (box.h - topInset) / PAGE_SIZE) * 0.94
     const prev = fitted.current
     if (prev && st.scaleX() !== prev.scale) {
       // The child has zoomed/panned: on a resize (e.g. the tool bar hiding) keep
@@ -109,11 +113,11 @@ export function ColoringBoard({ engine }: { engine: PaintEngine }) {
     } else {
       const s = fit()
       st.scale({ x: s, y: s })
-      st.position({ x: (box.w - PAGE_SIZE * s) / 2, y: topInset + (box.h - topInset - PAGE_SIZE * s) / 2 })
+      st.position({ x: leftInset + (box.w - leftInset - PAGE_SIZE * s) / 2, y: topInset + (box.h - topInset - PAGE_SIZE * s) / 2 })
       fitted.current = { w: box.w, h: box.h, scale: s }
     }
     st.batchDraw()
-  }, [box.w, box.h, hasStage, pageId, viewResetTick, topInset])
+  }, [box.w, box.h, hasStage, pageId, viewResetTick, topInset, leftInset])
 
   useEffect(() => {
     viewport.stage = stageRef.current

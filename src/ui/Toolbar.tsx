@@ -1,6 +1,5 @@
 import { useState, type ReactNode } from 'react'
 import type { PaintEngine } from '../engine/PaintEngine'
-import { STICKER_EMOJIS, STICKER_SIZE } from '../engine/stickers'
 import type { MagicBrush, Tool } from '../engine/types'
 import { pageById } from '../pages'
 import { BRUSH_SIZES, useBoard } from '../store'
@@ -18,14 +17,14 @@ import {
   MagicIcon,
   MirrorIcon,
   RedoIcon,
-  RemoveStickerIcon,
   SaveIcon,
   StickerIcon,
   TrashIcon,
   UndoIcon,
 } from './icons'
 import { speakStep } from './speech'
-import { visiblePageCenter } from './viewport'
+import { StickerPalette } from './StickerPalette'
+import { useSidePanel } from './useSidePanel'
 
 const TOOLS: { id: Tool; label: string; icon: (color: string) => ReactNode }[] = [
   { id: 'pen', label: 'Pensel', icon: (c) => <BrushIcon color={c} /> },
@@ -46,20 +45,6 @@ const MAGIC: { id: MagicBrush; label: string; icon: string }[] = [
 
 /** On-screen dot for each brush size (px). */
 const SIZE_DOTS = [4, 8, 17, 26]
-
-/** Drop a sticker in the middle of what's on screen, ~100 px big whatever the zoom. */
-function placeSticker(engine: PaintEngine, emoji: string) {
-  const { x, y, scale } = visiblePageCenter()
-  const jitter = () => (Math.random() - 0.5) * 120
-  const st = engine.addSticker({
-    emoji,
-    x: x + jitter(),
-    y: y + jitter(),
-    rotation: (Math.random() - 0.5) * 20,
-    scale: Math.min(3, Math.max(0.4, 110 / (STICKER_SIZE * scale))),
-  })
-  useBoard.getState().selectSticker(st.id)
-}
 
 async function saveImage(engine: PaintEngine) {
   const blob = await engine.exportBlob()
@@ -148,8 +133,6 @@ export function BottomBar({ engine }: { engine: PaintEngine }) {
     setSizeIndex,
     insideLines,
     toggleInsideLines,
-    selectedSticker,
-    selectSticker,
     magicBrush,
     setMagicBrush,
     mirror,
@@ -158,6 +141,7 @@ export function BottomBar({ engine }: { engine: PaintEngine }) {
     setToolbarHidden,
   } = useBoard()
   const stickerMode = tool === 'sticker'
+  const side = useSidePanel()
   /** Fun-brush picker above the magic button. */
   const [magicOpen, setMagicOpen] = useState(false)
   const currentMagic = MAGIC.find((m) => m.id === magicBrush) ?? MAGIC[0]
@@ -257,34 +241,8 @@ export function BottomBar({ engine }: { engine: PaintEngine }) {
         )}
       </div>
 
-
       {stickerMode ? (
-        <div className="palette-row">
-          <button
-            className="top-btn c-remove"
-            disabled={!selectedSticker}
-            onClick={() => {
-              if (!selectedSticker) return
-              engine.removeSticker(selectedSticker)
-              selectSticker(null)
-            }}
-            aria-label="Ta bort klistermärke"
-          >
-            <RemoveStickerIcon />
-          </button>
-          <div className="palette stickers">
-            {STICKER_EMOJIS.map((emoji) => (
-              <button
-                key={emoji}
-                className="sticker-btn"
-                onClick={() => placeSticker(engine, emoji)}
-                aria-label={`Klistermärke ${emoji}`}
-              >
-                {emoji}
-              </button>
-            ))}
-          </div>
-        </div>
+        !side && <StickerPalette engine={engine} />
       ) : (
         <>
           <div className="group sizes">
@@ -299,7 +257,7 @@ export function BottomBar({ engine }: { engine: PaintEngine }) {
               </button>
             ))}
           </div>
-          <ColorPalette />
+          {!side && <ColorPalette />}
         </>
       )}
     </footer>
