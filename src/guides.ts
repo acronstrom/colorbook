@@ -1,3 +1,5 @@
+import { DIGIT_GUIDES, LETTER_GUIDES } from './letters'
+
 /**
  * Step-by-step "learn to draw" guides for the blank paper. Original drawings made
  * from simple shapes. Coordinates are in a 1000 × 1000 box (scaled to the page).
@@ -15,6 +17,8 @@ export interface Guide {
   id: string
   title: string
   emoji: string
+  /** Writing guides: the letter or digit itself. */
+  sign?: string
   steps: GuideStep[]
 }
 
@@ -510,7 +514,8 @@ export const GUIDES: Guide[] = [
   },
 ]
 
-export const guideById = (id: string) => GUIDES.find((g) => g.id === id) ?? null
+export const guideById = (id: string) =>
+  [...GUIDES, ...LETTER_GUIDES, ...DIGIT_GUIDES].find((g) => g.id === id) ?? null
 
 /** Every path of the steps up to and including `step` (0-based). */
 export const pathsUpTo = (guide: Guide, step: number) =>

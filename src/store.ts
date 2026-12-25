@@ -114,6 +114,9 @@ interface BoardState {
   updateSettings: (patch: Partial<Settings>) => void
   setSettingsOpen: (open: boolean) => void
   setGalleryFilter: (f: GalleryFilter) => void
+  /** Which guides "Rita fritt" shows: drawings, or letters and digits. */
+  guideTab: 'rita' | 'skriva'
+  setGuideTab: (tab: 'rita' | 'skriva') => void
   setHistory: (canUndo: boolean, canRedo: boolean) => void
   resetView: () => void
   setThumb: (pageId: string, blob: Blob) => void
@@ -227,6 +230,8 @@ export const useBoard = create<BoardState>()((set) => ({
       return { settings }
     }),
   setSettingsOpen: (settingsOpen) => set({ settingsOpen }),
+  guideTab: 'rita',
+  setGuideTab: (guideTab) => set({ guideTab }),
   setGalleryFilter: (galleryFilter) => set({ galleryFilter, openBookId: null }),
   setHistory: (canUndo, canRedo) => set({ canUndo, canRedo }),
   resetView: () => set((s) => ({ viewResetTick: s.viewResetTick + 1 })),
