@@ -1,5 +1,6 @@
 import { useRef, useState } from 'react'
 import { CATEGORIES, PAGES, categoryById, freePageTime, isFreePage, pageBoxOf, pageById, type Page } from '../pages'
+import { NUMBERS_INTRO, isNumberPage } from '../numberPages'
 import { useBoard } from '../store'
 import { savedGuide } from '../guideProgress'
 import { GUIDE_GROUPS, type Guide } from '../guides'
@@ -7,7 +8,7 @@ import { DIGIT_GUIDES, LETTER_GUIDES, SMALL_LETTER_GUIDES } from '../letters'
 import { GuideDrawing } from './GuidePanel'
 import { GuideSign } from './GuideSign'
 import { NewPaperCard } from './NewPaperCard'
-import { speakStep } from './speech'
+import { speak, speakStep } from './speech'
 import { TrashIcon } from './icons'
 
 const SIGN_GROUPS = [
@@ -38,6 +39,7 @@ export function Gallery({ onDeletePainting }: { onDeletePainting: (pageId: strin
     startGuide,
     guideTab,
     setGuideTab,
+    guideSound,
   } = useBoard()
   const openGuide = (g: Guide) => {
     speakStep(g.id, 0)
@@ -217,12 +219,18 @@ export function Gallery({ onDeletePainting }: { onDeletePainting: (pageId: strin
               onClick={() => {
                 const guide = savedGuide(p.id)
                 if (guide) speakStep(guide.id, guide.step)
+                else if (isNumberPage(p.id) && guideSound) speak(NUMBERS_INTRO)
                 openPage(p.id)
               }}
-              aria-label={p.title}
+              aria-label={isNumberPage(p.id) ? `Måla efter siffror: ${p.title}` : p.title}
             >
               <div className={`card-img ${pageBoxOf(p.id).w === pageBoxOf(p.id).h ? '' : 'sheet-img'}`}>
                 <img src={thumbs[p.id] ?? p.thumbUrl ?? p.url} alt="" draggable={false} />
+                {isNumberPage(p.id) && (
+                  <span className="number-badge" aria-hidden="true">
+                    1 2 3
+                  </span>
+                )}
               </div>
               <span className="card-title">{inFolder ? `Sida ${p.pageNumber}` : p.title}</span>
               {thumbs[p.id] && (

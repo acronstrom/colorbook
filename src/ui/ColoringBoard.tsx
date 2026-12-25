@@ -5,9 +5,11 @@ import { blendDiameter } from '../engine/blend'
 import type { PaintEngine } from '../engine/PaintEngine'
 import { guideBox, guideById, guideOnPage } from '../guides'
 import { attachInput } from '../input/attachInput'
+import { isNumberPage } from '../numberPages'
 import { BRUSH_SIZES, useBoard } from '../store'
 import { GuidePanel } from './GuidePanel'
 import { GuidePaperDemo } from './GuidePaperDemo'
+import { NumberLabels } from './NumberLabels'
 import { StickerLayer } from './StickerLayer'
 import { viewport } from './viewport'
 
@@ -47,7 +49,7 @@ export function ColoringBoard({ engine }: { engine: PaintEngine }) {
   const activeGuide = useBoard((s) => s.guide)
   const guideGhost = useBoard((s) => s.guideGhost)
   const guideReplay = useBoard((s) => s.guideReplay)
-  const mirror = useBoard((s) => s.mirror)
+  const mirror = useBoard((s) => s.mirror && !isNumberPage(s.pageId))
   const ghost = activeGuide && guideGhost ? guideById(activeGuide.id) : null
   // Portrait: the guide panel is a strip along the top; keep the page below it.
   const guideSmall = useBoard((s) => s.guideSmall)
@@ -138,8 +140,8 @@ export function ColoringBoard({ engine }: { engine: PaintEngine }) {
       onHover: (p) => {
         const c = hoverRef.current
         if (!c) return
-        const { tool, sizeIndex, color } = useBoard.getState()
-        if (!p || tool === 'fill' || tool === 'sticker') {
+        const { tool, sizeIndex, color, pageId } = useBoard.getState()
+        if (!p || isNumberPage(pageId) || tool === 'fill' || tool === 'sticker') {
           c.visible(false)
         } else {
           const size = BRUSH_SIZES[sizeIndex]
@@ -255,6 +257,9 @@ export function ColoringBoard({ engine }: { engine: PaintEngine }) {
           </Layer>
           <Layer listening={false}>
             <KImage image={engine.lineArt} width={page.w} height={page.h} />
+          </Layer>
+          <Layer listening={false}>
+            <NumberLabels />
           </Layer>
           <StickerLayer engine={engine} />
           <Layer ref={uiLayer} listening={false}>

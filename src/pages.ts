@@ -22,6 +22,7 @@ export interface Page {
 
 export const CATEGORIES: Category[] = [
   { id: 'fritt', title: 'Rita fritt', icon: '✏️', color: '#E0F7FA' },
+  { id: 'siffror', title: 'Måla efter siffror', icon: '🔢', color: '#E8EAF6' },
   { id: 'bocker', title: 'Mina böcker', icon: '📚', color: '#EDE7F6' },
   { id: 'djur', title: 'Djur', icon: '🐾', color: '#FCE4EC' },
   { id: 'godsaker', title: 'Godsaker', icon: '🍦', color: '#FFF3E0' },
@@ -36,6 +37,11 @@ const page = (id: string, title: string, category: string): Page => ({
   title,
   category,
   url: `${base}pages/${id}.svg`,
+})
+
+const numbered = (picture: string, title: string): Page => ({
+  ...page(picture, title, 'siffror'),
+  id: `siffror-${picture}`,
 })
 
 export const PAGES: Page[] = [
@@ -54,6 +60,10 @@ export const PAGES: Page[] = [
   page('ufo', 'Ufot', 'rymden'),
   page('bilen', 'Bilen', 'fordon'),
   page('taget', 'Tåget', 'fordon'),
+  // Their numbers and colours are in numberPages.ts; the pictures are the same as above.
+  numbered('fisk', 'Fisken'),
+  numbered('bilen', 'Bilen'),
+  numbered('raket', 'Raketen'),
 ]
 
 /** Paper shapes for free drawing. */

@@ -1,6 +1,7 @@
 import { create } from 'zustand'
 import type { MagicBrush, Tool } from './engine/types'
 import { guideById } from './guides'
+import type { NumberSpot } from './numberGame'
 import { originalGuideId, saveGuide, savedGuide } from './guideProgress'
 import { PAGES, PAPER_FORMATS, isKnownPage, newFreePageId, type Page, type PaperFormat } from './pages'
 import { PALETTES, paletteById } from './palettes'
@@ -118,6 +119,15 @@ interface BoardState {
   /** Read the guide's steps aloud (kept on the device). */
   guideSound: boolean
   setGuideSound: (on: boolean) => void
+  /** Paint by numbers (see numberGame.ts): the open page's areas, and which are painted. */
+  numberSpots: NumberSpot[]
+  numberDone: boolean[]
+  /** Chosen colour, as an index (number - 1). */
+  numberChoice: number
+  /** The number of an area tapped with the wrong colour; tick makes each hint new. */
+  numberHint: { index: number; tick: number } | null
+  /** The last area was just painted. */
+  numberFinished: boolean
   showGallery: () => void
   updateSettings: (patch: Partial<Settings>) => void
   setSettingsOpen: (open: boolean) => void
@@ -203,7 +213,19 @@ export const useBoard = create<BoardState>()((set) => ({
   openPage: (pageId) => {
     localStorage.setItem(LAST_PAGE_KEY, pageId)
     // A drawing started from a guide continues on the step where the child left it.
-    set({ pageId, view: 'paint', selectedSticker: null, guide: savedGuide(pageId), guideSmall: false, guideFinished: null })
+    set((s) => ({
+      pageId,
+      view: 'paint',
+      selectedSticker: null,
+      guide: savedGuide(pageId),
+      guideSmall: false,
+      guideFinished: null,
+      // Filled in when the page has loaded; the same page is not loaded again.
+      ...(pageId === s.pageId ? {} : { numberSpots: [], numberDone: [] }),
+      numberChoice: 0,
+      numberHint: null,
+      numberFinished: false,
+    }))
   },
   guide: null,
   guideGhost: true,
@@ -253,6 +275,11 @@ export const useBoard = create<BoardState>()((set) => ({
     localStorage.setItem(GUIDE_SOUND_KEY, guideSound ? 'on' : 'off')
     set({ guideSound })
   },
+  numberSpots: [],
+  numberDone: [],
+  numberChoice: 0,
+  numberHint: null,
+  numberFinished: false,
   showGallery: () => set({ view: 'gallery' }),
   updateSettings: (patch) =>
     set((s) => {
