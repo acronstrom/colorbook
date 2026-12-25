@@ -1498,8 +1498,7 @@ button {
 /* Out of the flow, so the picture never makes the card taller. */
 .home-pic > img,
 .home-pic > svg,
-.home-letters,
-.home-star {
+.home-letters {
   position: absolute;
   inset: 8px;
   width: calc(100% - 16px);
@@ -1507,8 +1506,7 @@ button {
   object-fit: contain;
   pointer-events: none;
 }
-.home-letters,
-.home-star {
+.home-letters {
   display: flex;
   align-items: center;
   justify-content: center;
