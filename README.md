@@ -55,6 +55,7 @@ bilder därifrån själv.
 | `src/letters.ts` | Lär dig skriva: A–Ö och 0–9 som streck i skrivordning |
 | `src/ui/GuidePanel.tsx` | Lär dig rita: stegen, pennan som visar strecken på pappret (`GuidePaperDemo.tsx`) eller i panelen (`GuideStrokes.tsx`) och uppläsning (`speech.ts`) |
 | `src/ui/Toolbar.tsx` | Verktyg, färger, storlekar, hem-knapp, spara |
+| `src/ui/NewPaperCard.tsx` | Nytt papper: A4 liggande, A4 stående eller kvadrat (formaten finns i `src/pages.ts`) |
 | `src/ui/SidePanel.tsx` | Liggande läge: färger och klistermärken bredvid pappret |
 | `src/pwa/usePwaUpdate.ts` | Service worker-registrering och säker uppdatering |
 | `src/storage/` | Autosparning med Dexie (IndexedDB): färglagret som PNG + miniatyr per bild |

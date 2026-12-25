@@ -1,6 +1,6 @@
 import type { PaintEngine } from '../engine/PaintEngine'
 import { saveGuide } from '../guideProgress'
-import { PAGES, isImportedPage, pageById } from '../pages'
+import { PAGES, isImportedPage, pageBoxOf, pageById } from '../pages'
 import { useBoard } from '../store'
 import { db, loadThumbs } from './db'
 import { importedPageUrl, loadLibrary } from './library'
@@ -72,7 +72,7 @@ export class Persistence {
         return
       }
       try {
-        await this.engine.loadPage(url, saved?.paint, saved?.stickers)
+        await this.engine.loadPage(url, pageBoxOf(pageId), saved?.paint, saved?.stickers)
       } finally {
         if (url.startsWith('blob:')) URL.revokeObjectURL(url)
       }

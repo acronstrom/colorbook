@@ -1,5 +1,12 @@
-/** Page raster size in pixels (square pages). */
+/** Page raster size in pixels for the square pages (all colouring pages and guides). */
 export const PAGE_SIZE = 2048
+
+/** Raster size of a page. Every format has about as many pixels as the square one. */
+export interface PageBox {
+  w: number
+  h: number
+}
+export const SQUARE_PAGE: PageBox = { w: PAGE_SIZE, h: PAGE_SIZE }
 
 const LINE = -1
 const UNVISITED = -2

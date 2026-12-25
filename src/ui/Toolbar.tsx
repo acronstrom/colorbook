@@ -24,7 +24,7 @@ import {
 } from './icons'
 import { speakStep } from './speech'
 import { StickerPalette } from './StickerPalette'
-import { useSidePanel } from './useSidePanel'
+import { useSidePanel } from './useMedia'
 
 const TOOLS: { id: Tool; label: string; icon: (color: string) => ReactNode }[] = [
   { id: 'pen', label: 'Pensel', icon: (c) => <BrushIcon color={c} /> },

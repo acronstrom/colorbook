@@ -9,7 +9,7 @@ import { PerfHud } from './ui/PerfHud'
 import { SettingsSheet } from './ui/SettingsSheet'
 import { SidePanel } from './ui/SidePanel'
 import { BottomBar, TopBar } from './ui/Toolbar'
-import { useSidePanel } from './ui/useSidePanel'
+import { useSidePanel } from './ui/useMedia'
 
 // URL overrides (handy on a laptop); on the iPad use the parent settings instead.
 const params = new URLSearchParams(location.search)

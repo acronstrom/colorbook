@@ -1,7 +1,7 @@
 import { create } from 'zustand'
 import type { MagicBrush, Tool } from './engine/types'
 import { originalGuideId, saveGuide, savedGuide } from './guideProgress'
-import { PAGES, isKnownPage, newFreePageId, type Page } from './pages'
+import { PAGES, PAPER_FORMATS, isKnownPage, newFreePageId, type Page, type PaperFormat } from './pages'
 import { PALETTES, paletteById } from './palettes'
 
 /** Brush diameters in page pixels (page is 2048 px). */
@@ -119,6 +119,9 @@ interface BoardState {
   /** Which guides "Rita fritt" shows: drawings, or letters and digits. */
   guideTab: 'rita' | 'skriva'
   setGuideTab: (tab: 'rita' | 'skriva') => void
+  /** Chosen format for new blank papers (kept on the device); null = A4 as the iPad is held. */
+  paperFormat: PaperFormat | null
+  setPaperFormat: (format: PaperFormat) => void
   setHistory: (canUndo: boolean, canRedo: boolean) => void
   resetView: () => void
   setThumb: (pageId: string, blob: Blob) => void
@@ -141,6 +144,9 @@ const toolForColor = (tool: Tool): Tool =>
   tool === 'eraser' || tool === 'blend' || tool === 'sticker' ? 'pen' : tool
 
 const GUIDE_SOUND_KEY = 'colorbook.guideSound'
+
+const PAPER_KEY = 'colorbook.paper'
+const savedPaper = localStorage.getItem(PAPER_KEY)
 
 const LAST_PAGE_KEY = 'colorbook.lastPage'
 const lastPage = localStorage.getItem(LAST_PAGE_KEY)
@@ -243,6 +249,11 @@ export const useBoard = create<BoardState>()((set) => ({
   guideTab: 'rita',
   setGuideTab: (guideTab) => set({ guideTab }),
   setGalleryFilter: (galleryFilter) => set({ galleryFilter, openBookId: null }),
+  paperFormat: PAPER_FORMATS.find((f) => f.id === savedPaper)?.id ?? null,
+  setPaperFormat: (paperFormat) => {
+    localStorage.setItem(PAPER_KEY, paperFormat)
+    set({ paperFormat })
+  },
   setHistory: (canUndo, canRedo) => set({ canUndo, canRedo }),
   resetView: () => set((s) => ({ viewResetTick: s.viewResetTick + 1 })),
   setThumb: (pageId, blob) =>

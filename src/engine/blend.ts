@@ -1,4 +1,4 @@
-import { PAGE_SIZE, type RegionMask } from './regions'
+import type { RegionMask } from './regions'
 
 /**
  * The blend ("smudge") tool: melts neighbouring colours together.
@@ -147,11 +147,11 @@ export class Blender {
 
   private dab(cx: number, cy: number): DabBox | null {
     const { d, falloff, carried, under, mean, mixed, mask } = this
-    const px = this.page.data
+    const { data: px, width: pageW, height: pageH } = this.page
     const left = Math.round(cx - d / 2)
     const top = Math.round(cy - d / 2)
     let x0 = Math.max(0, left), y0 = Math.max(0, top)
-    let x1 = Math.min(PAGE_SIZE, left + d), y1 = Math.min(PAGE_SIZE, top + d)
+    let x1 = Math.min(pageW, left + d), y1 = Math.min(pageH, top + d)
     if (mask) {
       x0 = Math.max(x0, mask.x)
       y0 = Math.max(y0, mask.y)
@@ -170,7 +170,7 @@ export class Blender {
         const i = (y - top) * d + x - left
         const f = falloff[i]
         if (f === 0 || !inside(x, y)) continue
-        const p = (y * PAGE_SIZE + x) * 4
+        const p = (y * pageW + x) * 4
         const u = i * N
         const a = px[p + 3] / 255
         under[u + 6] = a
@@ -207,7 +207,7 @@ export class Blender {
           for (let c = 0; c < 6; c++) {
             mixed[c] = ((a > 0 ? under[u + c] * wu : 0) + carried[u + c] * wc + mean[c] * wm) / sum
           }
-          const p = (y * PAGE_SIZE + x) * 4
+          const p = (y * pageW + x) * 4
           // Paint spreads out over bare paper but is never rubbed off.
           const alpha = Math.max(px[p + 3], Math.round(sum * 255))
           if (alpha > 0) {

@@ -686,14 +686,80 @@ button {
 /* ---------- "Rita fritt": new blank paper card ---------- */
 .new-paper .card-img {
   display: grid;
-  place-items: center;
-  border: 4px dashed #80deea;
+  justify-items: center;
+  align-items: center;
+  /* room for the format buttons */
+  padding: 10px 10px 66px;
 }
-.new-paper-plus {
-  font-size: 96px;
+.new-paper-sheet {
+  display: grid;
+  place-items: center;
+  height: 100%;
+  border: 4px dashed #80deea;
+  border-radius: 10px;
+  font-size: 56px;
   font-weight: 800;
   line-height: 1;
   color: #26c6da;
+}
+.new-paper .a4l { aspect-ratio: 1.414; }
+.new-paper .a4s { aspect-ratio: 0.707; }
+.new-paper .kvadrat { aspect-ratio: 1; }
+.new-paper > .card {
+  /* the format buttons are placed from the picture's bottom edge */
+  justify-content: flex-start;
+}
+.paper-formats {
+  position: absolute;
+  left: 12px;
+  right: 12px;
+  /* card padding + title + gap */
+  bottom: 54px;
+  display: flex;
+  justify-content: center;
+  gap: 6px;
+}
+.paper-formats button {
+  width: 54px;
+  height: 52px;
+  display: grid;
+  place-items: center;
+  border-radius: 14px;
+  background: #eef9fb;
+}
+.paper-formats button.active {
+  background: #b2ebf2;
+  box-shadow: 0 0 0 3px #26c6da;
+}
+.paper-formats span {
+  display: grid;
+  place-items: center;
+  height: 28px;
+  border-radius: 4px;
+  background: #fff;
+  box-shadow: 0 0 0 2px var(--ink);
+  font-size: 13px;
+  font-weight: 800;
+  color: var(--ink);
+}
+.paper-formats .a4s { height: 38px; }
+/* A4 drawings: show the paper's own shape on the card. */
+.sheet-img {
+  position: relative;
+  background: none;
+  overflow: visible;
+}
+.card-img.sheet-img img {
+  /* out of the flow, so a tall paper doesn't stretch the card */
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  width: auto;
+  height: auto;
+  max-width: 100%;
+  max-height: 100%;
+  border-radius: 8px;
+  box-shadow: 0 2px 6px rgba(122, 92, 62, 0.25);
 }
 
 /* ---------- "learn to draw" guides ---------- */
@@ -966,7 +1032,7 @@ button {
   text-align: center;
 }
 .sheet.confirm img {
-  width: 160px;
+  max-width: 220px;
   height: 160px;
   border-radius: 16px;
   background: #fff;
@@ -1261,7 +1327,8 @@ button {
 /* The hide/show buttons stay over the page, clear of the colour panel. */
 .has-side .toolbar-hide,
 .has-side .topbar-hide {
-  right: calc(18px + var(--side-w));
+  width: 64px;
+  right: calc(6px + var(--side-w));
 }
 .has-side .toolbar-show,
 .has-side .topbar-show {

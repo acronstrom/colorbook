@@ -1,10 +1,11 @@
 import { getStroke, type StrokeOptions } from 'perfect-freehand'
 import { Blender, blendDiameter } from './blend'
 import {
-  PAGE_SIZE,
+  SQUARE_PAGE,
   buildRegionMap,
   buildRegionMask,
   regionAt,
+  type PageBox,
   type RegionMap,
   type RegionMask,
 } from './regions'
@@ -120,7 +121,8 @@ function intersect(a: Box, b: Box): Box | null {
   return x2 > x && y2 > y ? { x, y, w: x2 - x, h: y2 - y } : null
 }
 
-function outlineBox(outline: number[][], pad: number): Box | null {
+/** Bounding box of an outline, clipped to the page. */
+function outlineBox(outline: number[][], pad: number, page: PageBox): Box | null {
   let minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity
   for (const [x, y] of outline) {
     if (x < minX) minX = x
@@ -130,8 +132,8 @@ function outlineBox(outline: number[][], pad: number): Box | null {
   }
   const x = Math.max(0, Math.floor(minX - pad))
   const y = Math.max(0, Math.floor(minY - pad))
-  const x2 = Math.min(PAGE_SIZE, Math.ceil(maxX + pad))
-  const y2 = Math.min(PAGE_SIZE, Math.ceil(maxY + pad))
+  const x2 = Math.min(page.w, Math.ceil(maxX + pad))
+  const y2 = Math.min(page.h, Math.ceil(maxY + pad))
   return x2 > x && y2 > y ? { x, y, w: x2 - x, h: y2 - y } : null
 }
 
@@ -176,13 +178,14 @@ function strokeOptions(style: StrokeStyle, last: boolean): StrokeOptions {
  * Per-frame cost is therefore constant, no matter how long the stroke gets.
  */
 export class PaintEngine {
-  readonly size = PAGE_SIZE
+  /** Size of the loaded page (a new object whenever it changes). */
+  page: PageBox = SQUARE_PAGE
   /** All committed colour. */
-  readonly paint = makeCanvas(PAGE_SIZE, PAGE_SIZE)
+  readonly paint = makeCanvas(SQUARE_PAGE.w, SQUARE_PAGE.h)
   /** Frozen chunks of the stroke in progress (solid colour, already masked). */
-  readonly live = makeCanvas(PAGE_SIZE, PAGE_SIZE)
+  readonly live = makeCanvas(SQUARE_PAGE.w, SQUARE_PAGE.h)
   /** Rasterised line art, shown on top of everything. */
-  readonly lineArt = makeCanvas(PAGE_SIZE, PAGE_SIZE)
+  readonly lineArt = makeCanvas(SQUARE_PAGE.w, SQUARE_PAGE.h)
   /** Alpha-only paper grain used by the crayon (applied with destination-in). */
   readonly grain = makeGrain()
   /** Vector outline of the unfrozen end of the stroke in progress. */
@@ -208,7 +211,7 @@ export class PaintEngine {
   stickers: Sticker[] = []
 
   private listeners = new Set<(kind: ChangeKind) => void>()
-  private readonly snapshot = makeCanvas(PAGE_SIZE, PAGE_SIZE)
+  private readonly snapshot = makeCanvas(SQUARE_PAGE.w, SQUARE_PAGE.h)
   private readonly paintCtx = this.paint.getContext('2d')!
   private readonly liveCtx = this.live.getContext('2d')!
   private readonly snapshotCtx = this.snapshot.getContext('2d')!
@@ -245,7 +248,7 @@ export class PaintEngine {
   }
 
   /** Load a page's line art, optionally restoring a saved paint layer (PNG). */
-  async loadPage(url: string, savedPaint?: Blob | null, savedStickers: Sticker[] = []) {
+  async loadPage(url: string, size: PageBox, savedPaint?: Blob | null, savedStickers: Sticker[] = []) {
     const token = ++this.loadToken
     this.regions = null
     const [img, saved] = await Promise.all([
@@ -256,17 +259,24 @@ export class PaintEngine {
       saved?.close()
       return
     }
-    const S = PAGE_SIZE
+    const { w: W, h: H } = size
+    if (W !== this.page.w || H !== this.page.h) {
+      for (const c of [this.paint, this.live, this.lineArt, this.snapshot]) {
+        c.width = W
+        c.height = H
+      }
+      this.page = { w: W, h: H }
+    }
 
     // Read the page as "ink on paper": darkness becomes alpha, white becomes transparent.
     // So white fills in SVGs (shapes overlapping each other) and PNGs with a white
     // background both work. Done on a CPU-backed scratch canvas; the displayed
     // canvases stay GPU-backed.
-    const scratch = makeCanvas(S, S).getContext('2d', { willReadFrequently: true })!
+    const scratch = makeCanvas(W, H).getContext('2d', { willReadFrequently: true })!
     scratch.fillStyle = '#fff'
-    scratch.fillRect(0, 0, S, S)
-    scratch.drawImage(img, 0, 0, S, S)
-    const ink = scratch.getImageData(0, 0, S, S)
+    scratch.fillRect(0, 0, W, H)
+    scratch.drawImage(img, 0, 0, W, H)
+    const ink = scratch.getImageData(0, 0, W, H)
     const d = ink.data
     for (let i = 0; i < d.length; i += 4) {
       const luminance = d[i] * 0.299 + d[i + 1] * 0.587 + d[i + 2] * 0.114
@@ -280,12 +290,12 @@ export class PaintEngine {
     this.masks.clear()
     this.stroke = null
     this.tail = null
-    this.paintCtx.clearRect(0, 0, S, S)
+    this.paintCtx.clearRect(0, 0, W, H)
     if (saved) {
-      this.paintCtx.drawImage(saved, 0, 0, S, S)
+      this.paintCtx.drawImage(saved, 0, 0, W, H)
       saved.close()
     }
-    this.liveCtx.clearRect(0, 0, S, S)
+    this.liveCtx.clearRect(0, 0, W, H)
     this.stickers = savedStickers.map((st) => ({ ...st }))
     this.undoStack = []
     this.redoStack = []
@@ -298,11 +308,11 @@ export class PaintEngine {
 
   beginStroke(x: number, y: number, pressure: number, style: StrokeStyle, time = performance.now()) {
     if (!this.regions) return
-    this.snapshotCtx.clearRect(0, 0, PAGE_SIZE, PAGE_SIZE)
+    this.snapshotCtx.clearRect(0, 0, this.page.w, this.page.h)
     this.snapshotCtx.drawImage(this.paint, 0, 0)
     const masked = style.insideLines && style.tool !== 'eraser'
     const mask = masked ? this.maskAt(x, y) : null
-    const mask2 = masked && style.mirror ? this.maskAt(PAGE_SIZE - x, y) : null
+    const mask2 = masked && style.mirror ? this.maskAt(this.page.w - x, y) : null
     this.stroke = {
       style,
       points: [[x, y, pressure]],
@@ -383,7 +393,7 @@ export class PaintEngine {
     if (!s) return
     this.cancelFrame()
     if (drawsOnPaint(s)) {
-      this.paintCtx.clearRect(0, 0, PAGE_SIZE, PAGE_SIZE)
+      this.paintCtx.clearRect(0, 0, this.page.w, this.page.h)
       this.paintCtx.drawImage(this.snapshot, 0, 0)
     } else if (s.dirty) {
       this.liveCtx.clearRect(s.dirty.x, s.dirty.y, s.dirty.w, s.dirty.h)
@@ -433,7 +443,7 @@ export class PaintEngine {
     if (prediction.length) this.settleTimer = window.setTimeout(() => this.requestFrame(), STALE_MS + 5)
     this.tail = outline.length >= 3 ? outlineToPath(outline) : null
     if (this.tail) {
-      const box = outlineBox(outline, 3)
+      const box = outlineBox(outline, 3, this.page)
       if (box) s.dirty = union(s.dirty, box)
     }
 
@@ -499,7 +509,7 @@ export class PaintEngine {
     if (points.length === 0) return
     const outline = getStroke(points, strokeOptions(s.style, true))
     if (outline.length < 3) return
-    let box = outlineBox(outline, 3)
+    let box = outlineBox(outline, 3, this.page)
     if (!box) return
     const path = outlineToPath(outline)
 
@@ -568,7 +578,7 @@ export class PaintEngine {
     s.tailStart = Math.max(end - 1, 0)
     const outline = getStroke(points, strokeOptions(s.style, true))
     if (outline.length < 3) return
-    const box = outlineBox(outline, 3)
+    const box = outlineBox(outline, 3, this.page)
     if (!box) return
     const path = outlineToPath(outline)
 
@@ -577,10 +587,10 @@ export class PaintEngine {
         const ctx = this.paintCtx
         ctx.save()
         ctx.globalCompositeOperation = 'destination-out'
-        if (side.flip) ctx.setTransform(-1, 0, 0, 1, PAGE_SIZE, 0)
+        if (side.flip) ctx.setTransform(-1, 0, 0, 1, this.page.w, 0)
         ctx.fill(path)
         ctx.restore()
-        s.dirty = union(s.dirty, side.flip ? flipBox(box) : box)
+        s.dirty = union(s.dirty, side.flip ? flipBox(box, this.page.w) : box)
       }
       this.onChange('paint')
       return
@@ -601,7 +611,7 @@ export class PaintEngine {
 
   /** The pixels are read once per stroke: reading back from the GPU every frame is slow. */
   private startBlend(style: StrokeStyle, mask: RegionMask | null, mask2: RegionMask | null) {
-    const page = this.paintCtx.getImageData(0, 0, PAGE_SIZE, PAGE_SIZE)
+    const page = this.paintCtx.getImageData(0, 0, this.page.w, this.page.h)
     const d = blendDiameter(style.size)
     const brushes = [new Blender(page, mask, d)]
     if (style.mirror) brushes.push(new Blender(page, mask2, d))
@@ -614,7 +624,7 @@ export class PaintEngine {
     for (; blend.idx < s.points.length; blend.idx++) {
       const [x, y] = s.points[blend.idx]
       blend.brushes.forEach((brush, i) => {
-        const b = brush.moveTo(i === 0 ? x : PAGE_SIZE - x, y)
+        const b = brush.moveTo(i === 0 ? x : this.page.w - x, y)
         if (b) box = union(box, b)
       })
     }
@@ -689,7 +699,7 @@ export class PaintEngine {
       maxX = Math.max(maxX, st.x + st.r)
       maxY = Math.max(maxY, st.y + st.r)
     }
-    const box = outlineBox([[minX, minY], [maxX, maxY]], 3)
+    const box = outlineBox([[minX, minY], [maxX, maxY]], 3, this.page)
     if (!box) return
     const color = s.style.color
     for (const side of this.sides(s)) {
@@ -716,7 +726,7 @@ export class PaintEngine {
     pageBox: Box,
     draw: (ctx: CanvasRenderingContext2D) => void,
   ) {
-    let box: Box | null = side.flip ? flipBox(pageBox) : pageBox
+    let box: Box | null = side.flip ? flipBox(pageBox, this.page.w) : pageBox
     const m = side.mask
     if (m) box = intersect(box, { x: m.x, y: m.y, w: m.canvas.width, h: m.canvas.height })
     if (!box) return
@@ -725,7 +735,7 @@ export class PaintEngine {
     c.setTransform(1, 0, 0, 1, -box.x, -box.y)
     c.clearRect(box.x, box.y, box.w, box.h)
     c.save()
-    if (side.flip) c.transform(-1, 0, 0, 1, PAGE_SIZE, 0)
+    if (side.flip) c.transform(-1, 0, 0, 1, this.page.w, 0)
     draw(c)
     c.restore()
     if (m) {
@@ -806,10 +816,10 @@ export class PaintEngine {
   }
 
   clearAll() {
-    const S = PAGE_SIZE
-    const before = this.paintCtx.getImageData(0, 0, S, S)
-    this.paintCtx.clearRect(0, 0, S, S)
-    this.pushPatch({ x: 0, y: 0, before, after: this.paintCtx.getImageData(0, 0, S, S) })
+    const { w: W, h: H } = this.page
+    const before = this.paintCtx.getImageData(0, 0, W, H)
+    this.paintCtx.clearRect(0, 0, W, H)
+    this.pushPatch({ x: 0, y: 0, before, after: this.paintCtx.getImageData(0, 0, W, H) })
     this.onChange('paint')
     if (this.stickers.length) {
       this.stickers = []
@@ -857,7 +867,7 @@ export class PaintEngine {
 
   /** Finished picture (paper + colour + lines) for sharing. */
   exportBlob(): Promise<Blob> {
-    return toBlob(this.composite(PAGE_SIZE), 'image/png')
+    return toBlob(this.composite(1), 'image/png')
   }
 
   /** Just the colour layer (transparent PNG) — what persistence stores. */
@@ -865,19 +875,21 @@ export class PaintEngine {
     return toBlob(this.paint, 'image/png')
   }
 
-  /** Small preview of the finished picture for the page picker. */
+  /** Small preview of the finished picture for the page picker (`size` = its short side). */
   exportThumbBlob(size = 256): Promise<Blob> {
-    return toBlob(this.composite(size), 'image/jpeg', 0.85)
+    return toBlob(this.composite(size / Math.min(this.page.w, this.page.h)), 'image/jpeg', 0.85)
   }
 
-  private composite(size: number) {
-    const out = makeCanvas(size, size)
+  /** The finished picture at scale `f`. */
+  private composite(f: number) {
+    const w = Math.round(this.page.w * f)
+    const h = Math.round(this.page.h * f)
+    const out = makeCanvas(w, h)
     const ctx = out.getContext('2d')!
     ctx.fillStyle = '#fff'
-    ctx.fillRect(0, 0, size, size)
-    ctx.drawImage(this.paint, 0, 0, size, size)
-    ctx.drawImage(this.lineArt, 0, 0, size, size)
-    const f = size / PAGE_SIZE
+    ctx.fillRect(0, 0, w, h)
+    ctx.drawImage(this.paint, 0, 0, w, h)
+    ctx.drawImage(this.lineArt, 0, 0, w, h)
     for (const st of this.stickers) {
       ctx.save()
       ctx.translate(st.x * f, st.y * f)
@@ -919,7 +931,7 @@ interface Sparkle {
 /** Eraser and blend change the committed paint directly instead of drawing into `live`. */
 const drawsOnPaint = (s: ActiveStroke) => s.style.tool === 'eraser' || s.style.tool === 'blend'
 
-const flipBox = (b: Box): Box => ({ x: PAGE_SIZE - b.x - b.w, y: b.y, w: b.w, h: b.h })
+const flipBox = (b: Box, pageW: number): Box => ({ x: pageW - b.x - b.w, y: b.y, w: b.w, h: b.h })
 
 /** Bright rainbow colour that cycles with the distance drawn. */
 const rainbowColor = (hue0: number, length: number) => `hsl(${Math.round(hue0 + length * 0.35) % 360} 90% 55%)`

@@ -4,7 +4,7 @@ import type { Sticker } from '../engine/types'
 /** One saved painting per page (the colour layer only; the line art comes from the page). */
 export interface Painting {
   pageId: string
-  /** Transparent PNG of the colour layer, PAGE_SIZE × PAGE_SIZE. */
+  /** Transparent PNG of the colour layer, as big as the page (pageBoxOf). */
   paint: Blob
   /** Small JPEG of the finished picture, for the page picker. */
   thumb: Blob

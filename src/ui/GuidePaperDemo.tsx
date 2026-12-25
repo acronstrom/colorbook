@@ -2,8 +2,7 @@ import type Konva from 'konva'
 import { useLayoutEffect, useRef } from 'react'
 import { Group, Path } from 'react-konva'
 import type { PaintEngine } from '../engine/PaintEngine'
-import { PAGE_SIZE } from '../engine/regions'
-import { GUIDE_BOX, type GuideStep } from '../guides'
+import { guideOnPage, type GuideStep } from '../guides'
 import { PENCIL, PENCIL_ANGLE, partialDash, playStrokes, prefersReducedMotion } from './strokeDemo'
 
 /** Leave the finished strokes for a moment before only the faint guide lines remain. */
@@ -65,7 +64,7 @@ export function GuidePaperDemo({ engine, step }: { engine: PaintEngine; step: Gu
   }, [engine])
 
   return (
-    <Group ref={rootRef} visible={false} scaleX={PAGE_SIZE / GUIDE_BOX} scaleY={PAGE_SIZE / GUIDE_BOX}>
+    <Group ref={rootRef} visible={false} {...guideOnPage(engine.page)}>
       {(step.help ?? []).map((d, i) => (
         <Path key={`h${i}`} name="stroke help" data={d} stroke="#ff7043" strokeWidth={6} />
       ))}

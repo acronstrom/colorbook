@@ -1,3 +1,5 @@
+import { SQUARE_PAGE, type PageBox } from './engine/regions'
+
 export interface Category {
   id: string
   title: string
@@ -54,10 +56,27 @@ export const PAGES: Page[] = [
   page('taget', 'Tåget', 'fordon'),
 ]
 
-/** Free drawings on blank paper: any number of them, id `fritt-<timestamp>`. */
+/** Paper shapes for free drawing. */
+export type PaperFormat = 'a4l' | 'a4s' | 'kvadrat'
+export const PAPER_FORMATS: { id: PaperFormat; label: string; box: PageBox }[] = [
+  { id: 'a4l', label: 'A4 liggande', box: { w: 2432, h: 1720 } },
+  { id: 'a4s', label: 'A4 stående', box: { w: 1720, h: 2432 } },
+  { id: 'kvadrat', label: 'Kvadrat', box: SQUARE_PAGE },
+]
+
+/**
+ * Free drawings on blank paper: any number of them, id `fritt-<timestamp>` (square)
+ * or `fritt-<format>-<timestamp>`. The format is part of the id, so it never changes.
+ */
 const FREE_PREFIX = 'fritt-'
 export const isFreePage = (id: string) => id.startsWith(FREE_PREFIX)
-export const newFreePageId = () => `${FREE_PREFIX}${Date.now()}`
+export const newFreePageId = (format: PaperFormat = 'kvadrat') =>
+  `${FREE_PREFIX}${format === 'kvadrat' ? '' : `${format}-`}${Date.now()}`
+/** When a free drawing was started, for sorting. */
+export const freePageTime = (id: string) => Number(id.slice(id.lastIndexOf('-') + 1))
+/** Raster size of any page. Everything but A4 papers is square. */
+export const pageBoxOf = (id: string): PageBox =>
+  PAPER_FORMATS.find((f) => id.startsWith(`${FREE_PREFIX}${f.id}-`))?.box ?? SQUARE_PAGE
 const freePage = (id: string): Page => ({ id, title: 'Fritt papper', category: 'fritt', url: `${base}pages/blankt.svg` })
 
 /** Pages imported from the parent's own PDFs / images (see storage/library.ts). */
